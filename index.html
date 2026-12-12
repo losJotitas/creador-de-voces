@@ -3,287 +3,638 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Voces adicionales</title>
+  <title>Duplicador de voz</title>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: light;
+      font-family: Arial, sans-serif;
+      color: #172033;
+      background: #eef2f8;
+    }
 
     body {
       margin: 0;
-      padding: 28px 16px;
-      color: #172033;
-      background: #f1f5f9;
-      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      padding: 20px;
     }
 
-    main {
-      max-width: 680px;
+    .panel {
+      width: min(100%, 980px);
       margin: 0 auto;
       padding: 24px;
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 8px 30px #17203318;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 32px #17203318;
     }
 
-    h1 { margin-top: 0; }
-    p { color: #526079; line-height: 1.5; }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+    }
 
-    label {
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+    }
+
+    p {
+      line-height: 1.5;
+    }
+
+    .intro,
+    .nota,
+    #estado {
+      color: #526079;
+    }
+
+    .intro {
+      margin: 0 0 20px;
+    }
+
+    .selector {
       display: block;
-      margin-top: 18px;
+      margin-bottom: 18px;
       font-weight: 700;
     }
 
-    input[type="file"], input[type="range"], audio {
+    input[type="file"] {
       display: block;
       width: 100%;
       margin-top: 9px;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
     }
 
-    .voz {
-      margin-top: 22px;
+    #controles[hidden] {
+      display: none;
+    }
+
+    .rejilla {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .tarjeta {
+      min-width: 0;
       padding: 18px;
-      border: 1px solid #dce3ef;
-      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      background: #fbfcfe;
     }
 
-    .voz h2 { margin: 0; font-size: 19px; }
+    .ancho-completo {
+      grid-column: 1 / -1;
+    }
 
-    button, .descarga {
-      display: inline-block;
-      margin: 18px 8px 0 0;
+    audio {
+      display: block;
+      width: 100%;
+    }
+
+    .control {
+      margin-top: 16px;
+    }
+
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      accent-color: #3457d5;
+    }
+
+    .ayuda {
+      margin: 7px 0 0;
+      color: #64748b;
+      font-size: 0.88rem;
+    }
+
+    .botones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button,
+    .boton-descarga {
+      min-height: 44px;
       padding: 11px 16px;
       border: 0;
-      border-radius: 8px;
+      border-radius: 9px;
       background: #3457d5;
       color: white;
       font-size: 15px;
+      font-weight: 700;
+      text-align: center;
       text-decoration: none;
       cursor: pointer;
     }
 
-    button:hover, .descarga:hover { background: #2645b7; }
-    button:disabled { opacity: .6; cursor: wait; }
+    button:hover,
+    .boton-descarga:hover {
+      background: #2645b7;
+    }
 
-    .nota { margin-top: 24px; font-size: 14px; }
-    #estado { min-height: 24px; }
+    button.secundario {
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: #172033;
+    }
+
+    button.secundario:hover {
+      background: #f1f5f9;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    #estado {
+      min-height: 24px;
+      margin: 14px 0 0;
+      overflow-wrap: anywhere;
+    }
+
+    .nota {
+      margin: 20px 0 0;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+      }
+
+      .panel {
+        padding: 16px;
+        border-radius: 14px;
+      }
+
+      .rejilla {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .ancho-completo {
+        grid-column: auto;
+      }
+
+      .tarjeta {
+        padding: 15px;
+      }
+
+      .botones > * {
+        flex: 1 1 100%;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <main>
-    <h1>Voces adicionales</h1>
-    <p>
-      Carga una canción, ajusta las voces 2 y 3, y descarga cada copia
-      procesada como archivo WAV.
+  <main class="panel">
+    <h1>Duplicador de voz</h1>
+    <p class="intro">
+      Cambia el tono y la velocidad, escucha el resultado y descarga el audio procesado.
     </p>
 
-    <label for="archivo">Selecciona una canción</label>
-    <input id="archivo" type="file" accept="audio/*">
+    <label class="selector" for="archivo">
+      Selecciona una canción o audio
+      <input id="archivo" type="file" accept="audio/*">
+    </label>
 
     <section id="controles" hidden>
-      <div class="voz">
-        <h2>Audio original</h2>
-        <audio id="original" controls></audio>
-        <p>El original es solo para escuchar y comparar. No se incluye al reproducir las copias.</p>
-      </div>
+      <div class="rejilla">
+        <section class="tarjeta">
+          <h2>Audio original</h2>
+          <audio id="original" controls preload="metadata"></audio>
+        </section>
 
-      <div class="voz">
-        <h2>Voz 2</h2>
-        <label>
-          <input id="activar2" type="checkbox" checked>
-          Activar voz 2
-        </label>
-        <label for="tono2">Tono: <span id="valorTono2">+3</span> semitonos</label>
-        <input id="tono2" type="range" min="-6" max="6" step="1" value="3">
-        <label for="volumen2">Volumen: <span id="valorVolumen2">55</span>%</label>
-        <input id="volumen2" type="range" min="0" max="100" value="55">
-        <button id="descargar2" type="button">Descargar Voz 2 (WAV)</button>
-      </div>
+        <section class="tarjeta">
+          <h2>Audio procesado</h2>
+          <audio id="salida" controls preload="metadata"></audio>
+        </section>
 
-      <div class="voz">
-        <h2>Voz 3</h2>
-        <label>
-          <input id="activar3" type="checkbox">
-          Activar voz 3
-        </label>
-        <label for="tono3">Tono: <span id="valorTono3">+5</span> semitonos</label>
-        <input id="tono3" type="range" min="-6" max="6" step="1" value="5">
-        <label for="volumen3">Volumen: <span id="valorVolumen3">40</span>%</label>
-        <input id="volumen3" type="range" min="0" max="100" value="40">
-        <button id="descargar3" type="button">Descargar Voz 3 (WAV)</button>
-      </div>
+        <section class="tarjeta">
+          <h2>Ajustes de tono y velocidad</h2>
 
-      <button id="reproducir" type="button">Reproducir voces activadas</button>
-      <button id="detener" type="button">Detener</button>
-      <p id="estado" role="status">Elige qué voces quieres activar.</p>
+          <div class="control">
+            <label for="semitonos">
+              <span>Tono</span>
+              <span><output id="valorSemitonos">0</output> semitonos</span>
+            </label>
+            <input id="semitonos" type="range" min="-12" max="12" step="1" value="0">
+            <p class="ayuda">
+              Cambia el tono sin cambiar la velocidad. 12 semitonos equivalen a una octava.
+            </p>
+          </div>
+
+          <div class="control">
+            <label for="velocidad">
+              <span>Velocidad</span>
+              <span><output id="valorVelocidad">1.00</output>x</span>
+            </label>
+            <input id="velocidad" type="range" min="0.5" max="2" step="0.01" value="1">
+          </div>
+
+          <div class="control">
+            <label for="volumen">
+              <span>Volumen</span>
+              <span><output id="valorVolumen">100</output>%</span>
+            </label>
+            <input id="volumen" type="range" min="0" max="100" step="1" value="100">
+          </div>
+        </section>
+
+        <section class="tarjeta">
+          <h2>Pistas y muteo</h2>
+          <p class="ayuda">
+            Estos botones quedan preparados para pistas separadas. En un archivo mezclado,
+            no pueden aislar la voz, el coro ni los instrumentos.
+          </p>
+
+          <div class="botones">
+            <button class="secundario" id="silenciarInstrumentos" type="button">
+              Silenciar instrumentos
+            </button>
+            <button class="secundario" id="silenciarCoros" type="button">
+              Silenciar coros
+            </button>
+          </div>
+
+          <p class="ayuda" id="avisoPistas" role="status"></p>
+        </section>
+
+        <section class="tarjeta ancho-completo">
+          <h2>Acciones</h2>
+          <div class="botones">
+            <button id="reproducir" type="button">Reproducir audio procesado</button>
+            <button class="secundario" id="detener" type="button">Detener</button>
+            <button class="secundario" id="procesarDescarga" type="button">
+              Preparar descarga
+            </button>
+            <a id="descargar" class="boton-descarga" hidden>Descargar WAV</a>
+          </div>
+          <p id="estado" role="status">Carga un archivo para comenzar.</p>
+        </section>
+      </div>
     </section>
 
     <p class="nota">
-      El cambio de tono conserva la duración, pero puede producir artefactos
-      según la canción. Los WAV incluyen la canción completa con el tono y
-      volumen elegidos; no aíslan la voz humana de los instrumentos.
+      El procesamiento se realiza en tu navegador. La descarga se crea como archivo WAV.
+      El tono se procesa sin compensarlo con la velocidad. Silenciar por separado voces,
+      coros e instrumentos requiere pistas separadas mediante un modelo de separación de audio.
     </p>
   </main>
 
   <script>
-    const archivoInput = document.querySelector("#archivo");
+    const selectorArchivo = document.querySelector("#archivo");
     const controles = document.querySelector("#controles");
     const audioOriginal = document.querySelector("#original");
+    const audioSalida = document.querySelector("#salida");
+
+    const controlSemitonos = document.querySelector("#semitonos");
+    const controlVelocidad = document.querySelector("#velocidad");
+    const controlVolumen = document.querySelector("#volumen");
+
     const estado = document.querySelector("#estado");
-    const botonReproducir = document.querySelector("#reproducir");
-    const botonDetener = document.querySelector("#detener");
+    const enlaceDescarga = document.querySelector("#descargar");
 
     let contexto;
-    let buffer;
+    let fuente;
+    let nodoTono;
+    let ganancia;
+    let archivoActual;
     let urlOriginal;
-    let fuentes = [];
-    let temporizadorFin;
+    let urlSalida;
 
-    const voces = {
-      2: {
-        activar: document.querySelector("#activar2"),
-        tono: document.querySelector("#tono2"),
-        volumen: document.querySelector("#volumen2"),
-        boton: document.querySelector("#descargar2")
-      },
-      3: {
-        activar: document.querySelector("#activar3"),
-        tono: document.querySelector("#tono3"),
-        volumen: document.querySelector("#volumen3"),
-        boton: document.querySelector("#descargar3")
-      }
-    };
-
-    function actualizarEtiquetas() {
-      for (const [numero, voz] of Object.entries(voces)) {
-        const tono = Number(voz.tono.value);
-        document.querySelector("#valorTono" + numero).textContent =
-          tono > 0 ? "+" + tono : tono;
-        document.querySelector("#valorVolumen" + numero).textContent =
-          voz.volumen.value;
-      }
+    function mostrarValores() {
+      document.querySelector("#valorSemitonos").textContent =
+        controlSemitonos.value;
+      document.querySelector("#valorVelocidad").textContent =
+        Number(controlVelocidad.value).toFixed(2);
+      document.querySelector("#valorVolumen").textContent =
+        controlVolumen.value;
     }
 
-    function pararVoces() {
-      clearTimeout(temporizadorFin);
-      for (const fuente of fuentes) {
-        try { fuente.stop(); } catch (_) {}
-      }
-      fuentes = [];
+    function actualizarProcesamiento() {
+      mostrarValores();
+
+      if (!contexto || !nodoTono || !ganancia) return;
+
+      // AudioWorklet cambia el tono manteniendo la duración.
+      nodoTono.port.postMessage({
+        semitonos: Number(controlSemitonos.value)
+      });
+
+      ganancia.gain.value = Number(controlVolumen.value) / 100;
+
+      // La velocidad se aplica por separado al reproductor.
+      audioOriginal.playbackRate = Number(controlVelocidad.value);
     }
 
-    archivoInput.addEventListener("change", async () => {
-      const archivo = archivoInput.files[0];
-      if (!archivo) return;
+    async function crearProcesadorTono() {
+      const codigoWorklet = `
+        class ProcesadorTono extends AudioWorkletProcessor {
+          constructor() {
+            super();
+            this.factor = 1;
+            this.posicion = 0;
+            this.bufferL = new Float32Array(16384);
+            this.bufferR = new Float32Array(16384);
 
-      pararVoces();
-      estado.textContent = "Cargando canción…";
-      controles.hidden = false;
+            this.port.onmessage = (evento) => {
+              const semitonos = Number(evento.data.semitonos) || 0;
+              this.factor = Math.pow(2, semitonos / 12);
+            };
+          }
 
-      if (urlOriginal) URL.revokeObjectURL(urlOriginal);
-      urlOriginal = URL.createObjectURL(archivo);
-      audioOriginal.src = urlOriginal;
+          process(entradas, salidas) {
+            const entrada = entradas[0];
+            const salida = salidas[0];
+
+            if (!entrada || !entrada.length || !salida || !salida.length) {
+              return true;
+            }
+
+            const canales = entrada.length;
+            const longitud = entrada[0].length;
+
+            for (let i = 0; i < longitud; i++) {
+              this.bufferL[this.posicion] = entrada[0][i] || 0;
+              this.bufferR[this.posicion] =
+                (canales > 1 ? entrada[1][i] : entrada[0][i]) || 0;
+
+              const retraso = 2048;
+              const lectura = this.posicion - retraso * this.factor;
+              const indice = ((Math.floor(lectura) % this.bufferL.length)
+                + this.bufferL.length) % this.bufferL.length;
+              const siguiente = (indice + 1) % this.bufferL.length;
+              const mezcla = lectura - Math.floor(lectura);
+
+              salida[0][i] =
+                this.bufferL[indice] * (1 - mezcla) +
+                this.bufferL[siguiente] * mezcla;
+
+              if (salida.length > 1) {
+                salida[1][i] =
+                  this.bufferR[indice] * (1 - mezcla) +
+                  this.bufferR[siguiente] * mezcla;
+              }
+
+              this.posicion = (this.posicion + 1) % this.bufferL.length;
+            }
+
+            return true;
+          }
+        }
+
+        registerProcessor("procesador-tono", ProcesadorTono);
+      `;
+
+      const blob = new Blob([codigoWorklet], { type: "text/javascript" });
+      const url = URL.createObjectURL(blob);
 
       try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        contexto = contexto || new AudioContext();
-        buffer = await contexto.decodeAudioData(await archivo.arrayBuffer());
-        estado.textContent = "Canción lista. Activa las voces que quieras escuchar.";
+        await contexto.audioWorklet.addModule(url);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+
+      nodoTono = new AudioWorkletNode(contexto, "procesador-tono");
+      nodoTono.port.postMessage({
+        semitonos: Number(controlSemitonos.value)
+      });
+    }
+
+    selectorArchivo.addEventListener("change", () => {
+      const archivo = selectorArchivo.files[0];
+      if (!archivo) return;
+
+      archivoActual = archivo;
+
+      if (urlOriginal) URL.revokeObjectURL(urlOriginal);
+      if (urlSalida) URL.revokeObjectURL(urlSalida);
+
+      urlOriginal = URL.createObjectURL(archivo);
+      audioOriginal.src = urlOriginal;
+      audioSalida.removeAttribute("src");
+      enlaceDescarga.hidden = true;
+
+      controles.hidden = false;
+      estado.textContent = `Archivo cargado: ${archivo.name}`;
+      mostrarValores();
+    });
+
+    document.querySelector("#reproducir").addEventListener("click", async () => {
+      if (!archivoActual) {
+        estado.textContent = "Primero selecciona un archivo.";
+        return;
+      }
+
+      try {
+        const AudioContextActual =
+          window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextActual || !AudioContextActual.prototype.audioWorklet) {
+          estado.textContent =
+            "Tu navegador no admite el procesamiento de tono necesario. Prueba con una versión reciente de Chrome, Edge o Safari.";
+          return;
+        }
+
+        if (!contexto) {
+          contexto = new AudioContextActual();
+          await crearProcesadorTono();
+
+          fuente = contexto.createMediaElementSource(audioOriginal);
+          ganancia = contexto.createGain();
+
+          fuente.connect(nodoTono);
+          nodoTono.connect(ganancia);
+          ganancia.connect(contexto.destination);
+        }
+
+        await contexto.resume();
+        actualizarProcesamiento();
+        await audioOriginal.play();
+
+        estado.textContent =
+          "Reproduciendo. Puedes cambiar el tono y los controles mientras suena.";
       } catch (error) {
         console.error(error);
-        buffer = null;
-        estado.textContent = "No se pudo abrir el archivo. Prueba con MP3 o WAV.";
+        estado.textContent =
+          "No se pudo iniciar el procesamiento. Prueba con otro navegador o archivo de audio.";
       }
     });
 
-    async function crearVoz(numero, descargar) {
-      if (!buffer) throw new Error("Primero carga una canción.");
+    document.querySelector("#detener").addEventListener("click", () => {
+      audioOriginal.pause();
+      audioOriginal.currentTime = 0;
+      estado.textContent = "Reproducción detenida.";
+    });
 
-      const voz = voces[numero];
-      const semitonos = Number(voz.tono.value);
-      const ratio = Math.pow(2, semitonos / 12);
-      const velocidadProcesado = 1 / ratio;
-
-      // Web Audio procesa la canción completa en memoria.
-      const offline = new OfflineAudioContext(
-        buffer.numberOfChannels,
-        Math.ceil(buffer.length / velocidadProcesado),
-        buffer.sampleRate
-      );
-
-      const fuente = offline.createBufferSource();
-      const ganancia = offline.createGain();
-
-      fuente.buffer = buffer;
-      fuente.playbackRate.value = velocidadProcesado;
-      ganancia.gain.value = Number(voz.volumen.value) / 100;
-
-      fuente.connect(ganancia);
-      ganancia.connect(offline.destination);
-      fuente.start();
-
-      estado.textContent = `Procesando Voz ${numero}… espera a que termine.`;
-      const procesado = await offline.startRendering();
-
-      // Ajusta la duración sin cambiar el tono para compensar el cambio de velocidad.
-      const salidaOffline = new OfflineAudioContext(
-        procesado.numberOfChannels,
-        buffer.length,
-        buffer.sampleRate
-      );
-      const fuenteAjustada = salidaOffline.createBufferSource();
-      fuenteAjustada.buffer = procesado;
-      fuenteAjustada.playbackRate.value =
-        procesado.duration / buffer.duration;
-      fuenteAjustada.connect(salidaOffline.destination);
-      fuenteAjustada.start();
-
-      const resultado = await salidaOffline.startRendering();
-
-      if (descargar) {
-        descargarWav(resultado, `voz-${numero}.wav`);
-        estado.textContent = `Descarga de Voz ${numero} preparada.`;
+    document.querySelector("#procesarDescarga").addEventListener("click", async () => {
+      if (!archivoActual) {
+        estado.textContent = "Primero selecciona un archivo.";
+        return;
       }
-      return resultado;
-    }
 
-    function descargarWav(audioBuffer, nombre) {
-      const canales = audioBuffer.numberOfChannels;
-      const frames = audioBuffer.length;
-      const bytesPorMuestra = 2;
-      const tamanoDatos = frames * canales * bytesPorMuestra;
-      const wav = new ArrayBuffer(44 + tamanoDatos);
-      const vista = new DataView(wav);
+      const boton = document.querySelector("#procesarDescarga");
+      boton.disabled = true;
+      enlaceDescarga.hidden = true;
+      estado.textContent = "Procesando el audio para crear el archivo WAV…";
 
-      function escribirTexto(pos, texto) {
-        for (let i = 0; i < texto.length; i++) {
-          vista.setUint8(pos + i, texto.charCodeAt(i));
+      try {
+        const AudioContextActual =
+          window.AudioContext || window.webkitAudioContext;
+        const contextoTemporal = new AudioContextActual();
+
+        const respuesta = await fetch(urlOriginal);
+        const datos = await respuesta.arrayBuffer();
+        const audioDecodificado = await contextoTemporal.decodeAudioData(datos);
+
+        const canales = audioDecodificado.numberOfChannels;
+        const frecuencia = audioDecodificado.sampleRate;
+        const muestrasEntrada = Array.from(
+          { length: canales },
+          (_, canal) => audioDecodificado.getChannelData(canal)
+        );
+
+        const semitonos = Number(controlSemitonos.value);
+        const desplazamiento = Math.round(
+          frecuencia * 0.05 * Math.pow(2, semitonos / 12)
+        );
+        const longitud = audioDecodificado.length;
+        const salida = Array.from(
+          { length: canales },
+          () => new Float32Array(longitud)
+        );
+
+        // Desplazamiento de tono con mezcla para reducir saltos.
+        const ventana = Math.max(256, Math.floor(frecuencia * 0.05));
+        const paso = Math.max(64, Math.floor(ventana / 4));
+        const acumuladores = Array.from(
+          { length: canales },
+          () => new Float32Array(longitud)
+        );
+        const pesos = new Float32Array(longitud);
+
+        for (let inicio = 0; inicio < longitud; inicio += paso) {
+          for (let i = 0; i < ventana && inicio + i < longitud; i++) {
+            const destino = inicio + i;
+            const origen = Math.floor(destino + desplazamiento);
+            if (origen >= longitud) continue;
+
+            const fase = i / ventana;
+            const peso = 0.5 - 0.5 * Math.cos(2 * Math.PI * fase);
+            pesos[destino] += peso;
+
+            for (let canal = 0; canal < canales; canal++) {
+              acumuladores[canal][destino] +=
+                muestrasEntrada[canal][origen] * peso;
+            }
+          }
         }
-      }
 
-      escribirTexto(0, "RIFF");
+        for (let canal = 0; canal < canales; canal++) {
+          for (let i = 0; i < longitud; i++) {
+            salida[canal][i] =
+              pesos[i] > 0 ? acumuladores[canal][i] / pesos[i] : muestrasEntrada[canal][i];
+          }
+        }
+
+        const volumen = Number(controlVolumen.value) / 100;
+        const velocidad = Number(controlVelocidad.value);
+        const longitudFinal = Math.max(1, Math.floor(longitud / velocidad));
+
+        const bufferFinal = contextoTemporal.createBuffer(
+          canales,
+          longitudFinal,
+          frecuencia
+        );
+
+        for (let canal = 0; canal < canales; canal++) {
+          const destino = bufferFinal.getChannelData(canal);
+
+          for (let i = 0; i < longitudFinal; i++) {
+            const posicion = i * velocidad;
+            const abajo = Math.floor(posicion);
+            const arriba = Math.min(abajo + 1, longitud - 1);
+            const mezcla = posicion - abajo;
+
+            destino[i] = (
+              salida[canal][abajo] * (1 - mezcla) +
+              salida[canal][arriba] * mezcla
+            ) * volumen;
+          }
+        }
+
+        const wav = convertirAWav(bufferFinal);
+        const nuevoArchivo = new Blob([wav], { type: "audio/wav" });
+
+        if (urlSalida) URL.revokeObjectURL(urlSalida);
+        urlSalida = URL.createObjectURL(nuevoArchivo);
+
+        audioSalida.src = urlSalida;
+        enlaceDescarga.href = urlSalida;
+        enlaceDescarga.download =
+          (archivoActual.name.replace(/\.[^.]+$/, "") || "audio") + "-procesado.wav";
+        enlaceDescarga.hidden = false;
+
+        estado.textContent =
+          "Listo. Escucha el audio procesado o pulsa “Descargar WAV”.";
+        await contextoTemporal.close();
+      } catch (error) {
+        console.error(error);
+        estado.textContent =
+          "No se pudo procesar el archivo. Prueba con un audio WAV o MP3 más corto.";
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    function convertirAWav(buffer) {
+      const canales = buffer.numberOfChannels;
+      const muestras = buffer.length;
+      const bytesPorMuestra = 2;
+      const tamanoDatos = muestras * canales * bytesPorMuestra;
+      const salida = new ArrayBuffer(44 + tamanoDatos);
+      const vista = new DataView(salida);
+
+      escribirTexto(vista, 0, "RIFF");
       vista.setUint32(4, 36 + tamanoDatos, true);
-      escribirTexto(8, "WAVE");
-      escribirTexto(12, "fmt ");
+      escribirTexto(vista, 8, "WAVE");
+      escribirTexto(vista, 12, "fmt ");
       vista.setUint32(16, 16, true);
       vista.setUint16(20, 1, true);
       vista.setUint16(22, canales, true);
-      vista.setUint32(24, audioBuffer.sampleRate, true);
-      vista.setUint32(28, audioBuffer.sampleRate * canales * bytesPorMuestra, true);
+      vista.setUint32(24, buffer.sampleRate, true);
+      vista.setUint32(28, buffer.sampleRate * canales * bytesPorMuestra, true);
       vista.setUint16(32, canales * bytesPorMuestra, true);
       vista.setUint16(34, 16, true);
-      escribirTexto(36, "data");
+      escribirTexto(vista, 36, "data");
       vista.setUint32(40, tamanoDatos, true);
 
-      const datosCanales = [];
-      for (let canal = 0; canal < canales; canal++) {
-        datosCanales.push(audioBuffer.getChannelData(canal));
-      }
-
       let posicion = 44;
-      for (let i = 0; i < frames; i++) {
+
+      for (let i = 0; i < muestras; i++) {
         for (let canal = 0; canal < canales; canal++) {
-          const muestra = Math.max(-1, Math.min(1, datosCanales[canal][i]));
+          const muestra = Math.max(-1, Math.min(1, buffer.getChannelData(canal)[i]));
           vista.setInt16(
             posicion,
             muestra < 0 ? muestra * 32768 : muestra * 32767,
@@ -293,86 +644,30 @@
         }
       }
 
-      const url = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
-      const enlace = document.createElement("a");
-      enlace.href = url;
-      enlace.download = nombre;
-      enlace.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      return salida;
     }
 
-    botonReproducir.addEventListener("click", async () => {
-      if (!buffer) {
-        estado.textContent = "Primero selecciona una canción.";
-        return;
+    function escribirTexto(vista, posicion, texto) {
+      for (let i = 0; i < texto.length; i++) {
+        vista.setUint8(posicion + i, texto.charCodeAt(i));
       }
-
-      const seleccionadas = Object.entries(voces)
-        .filter(([, voz]) => voz.activar.checked)
-        .map(([numero]) => numero);
-
-      if (!seleccionadas.length) {
-        estado.textContent = "Activa Voz 2, Voz 3 o ambas.";
-        return;
-      }
-
-      botonReproducir.disabled = true;
-      pararVoces();
-
-      try {
-        const resultados = await Promise.all(
-          seleccionadas.map(numero => crearVoz(numero, false))
-        );
-
-        await contexto.resume();
-        const inicio = contexto.currentTime + 0.1;
-
-        resultados.forEach(resultado => {
-          const fuente = contexto.createBufferSource();
-          fuente.buffer = resultado;
-          fuente.connect(contexto.destination);
-          fuente.start(inicio);
-          fuentes.push(fuente);
-        });
-
-        estado.textContent = "Reproduciendo únicamente las voces activadas.";
-        temporizadorFin = setTimeout(pararVoces, buffer.duration * 1000 + 500);
-      } catch (error) {
-        console.error(error);
-        estado.textContent = "No se pudo procesar el audio. Prueba con un archivo más corto.";
-      } finally {
-        botonReproducir.disabled = false;
-      }
-    });
-
-    botonDetener.addEventListener("click", () => {
-      pararVoces();
-      estado.textContent = "Reproducción detenida.";
-    });
-
-    for (const [numero, voz] of Object.entries(voces)) {
-      voz.tono.addEventListener("input", actualizarEtiquetas);
-      voz.volumen.addEventListener("input", actualizarEtiquetas);
-
-      voz.boton.addEventListener("click", async () => {
-        if (!buffer) {
-          estado.textContent = "Primero selecciona una canción.";
-          return;
-        }
-
-        voz.boton.disabled = true;
-        try {
-          await crearVoz(numero, true);
-        } catch (error) {
-          console.error(error);
-          estado.textContent = "No se pudo crear el WAV. Prueba con una canción más corta.";
-        } finally {
-          voz.boton.disabled = false;
-        }
-      });
     }
 
-    actualizarEtiquetas();
+    for (const control of [controlSemitonos, controlVelocidad, controlVolumen]) {
+      control.addEventListener("input", actualizarProcesamiento);
+    }
+
+    document.querySelector("#silenciarInstrumentos").addEventListener("click", () => {
+      document.querySelector("#avisoPistas").textContent =
+        "Para mutear instrumentos hace falta una pista instrumental separada. Este archivo tiene la mezcla completa.";
+    });
+
+    document.querySelector("#silenciarCoros").addEventListener("click", () => {
+      document.querySelector("#avisoPistas").textContent =
+        "Para mutear coros por separado hace falta una pista de coros separada. Este archivo tiene la mezcla completa.";
+    });
+
+    mostrarValores();
   </script>
 </body>
 </html>
