@@ -3,42 +3,227 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Duplicador de voz</title>
-  <link rel="stylesheet" href="estilos.css">
+  <title>Duplicador de voces</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: #f1f5f9;
+      color: #172033;
+      font-family: Arial, sans-serif;
+    }
+
+    .panel {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 28px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px #17203318;
+    }
+
+    h1 { margin-top: 0; }
+    .intro, .nota, #estado { color: #526079; line-height: 1.5; }
+    label { display: block; margin-top: 20px; font-weight: 700; }
+    input[type="file"], input[type="range"], audio {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .voz {
+      margin-top: 24px;
+      padding: 18px;
+      border: 1px solid #dce3ef;
+      border-radius: 12px;
+    }
+
+    .voz h2 { margin: 0; font-size: 19px; }
+    button {
+      margin-top: 22px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: #3457d5;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #2645b7; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .nota { margin-top: 26px; font-size: 14px; }
+  </style>
+
+  <!-- Librería para cambiar el tono sin modificar la velocidad -->
+  <script src="https://cdn.jsdelivr.net/npm/soundtouchjs@0.2.1/dist/soundtouch.min.js"></script>
 </head>
 <body>
   <main class="panel">
-    <h1>Duplicador de voz</h1>
-    <p class="intro">Carga un audio y escucha una copia con cambios de tono y velocidad.</p>
+    <h1>Duplicador de voces</h1>
+    <p class="intro">
+      Carga una canción y crea dos voces adicionales. Ajusta el tono de cada
+      copia en semitonos; el audio original conserva su tono.
+    </p>
 
-    <label for="archivo">Selecciona un audio</label>
+    <label for="archivo">Selecciona una canción</label>
     <input id="archivo" type="file" accept="audio/*">
 
     <section id="controles" hidden>
-      <h2>Audio original</h2>
-      <audio id="original" controls></audio>
+      <div class="voz">
+        <h2>Audio original</h2>
+        <audio id="original" controls></audio>
+      </div>
 
-      <h2>Voz duplicada</h2>
+      <div class="voz">
+        <h2>Voz 2</h2>
+        <label for="tono2">
+          Tono: <span id="valorTono2">+4</span> semitonos
+        </label>
+        <input id="tono2" type="range" min="-12" max="12" step="1" value="4">
+        <label for="volumen2">
+          Volumen: <span id="valorVolumen2">60</span>%
+        </label>
+        <input id="volumen2" type="range" min="0" max="100" value="60">
+      </div>
 
-      <label for="tono">Tono: <span id="valorTono">1.00</span></label>
-      <input id="tono" type="range" min="0.5" max="2" step="0.01" value="1">
+      <div class="voz">
+        <h2>Voz 3</h2>
+        <label for="tono3">
+          Tono: <span id="valorTono3">+7</span> semitonos
+        </label>
+        <input id="tono3" type="range" min="-12" max="12" step="1" value="7">
+        <label for="volumen3">
+          Volumen: <span id="valorVolumen3">60</span>%
+        </label>
+        <input id="volumen3" type="range" min="0" max="100" value="60">
+      </div>
 
-      <label for="velocidad">Velocidad: <span id="valorVelocidad">1.00</span></label>
-      <input id="velocidad" type="range" min="0.5" max="2" step="0.01" value="1">
-
-      <label for="volumen">Volumen de la copia: <span id="valorVolumen">70</span>%</label>
-      <input id="volumen" type="range" min="0" max="100" step="1" value="70">
-
-      <button id="reproducir" type="button">Reproducir copia</button>
-      <p id="estado" role="status">Carga un archivo para comenzar.</p>
+      <button id="reproducir" type="button">Reproducir las tres voces</button>
+      <p id="estado" role="status">Carga una canción para comenzar.</p>
     </section>
 
     <p class="nota">
-      Esta versión reproduce el audio modificado en esta página; todavía no exporta
-      un archivo nuevo. El audio se procesa en tu navegador.
+      El procesamiento ocurre en tu navegador. La calidad del cambio de tono
+      puede variar según el dispositivo y el audio. Esta página reproduce la
+      mezcla, pero no descarga un archivo nuevo.
     </p>
   </main>
 
-  <script src="app.js"></script>
+  <script>
+    const selector = document.querySelector("#archivo");
+    const controles = document.querySelector("#controles");
+    const original = document.querySelector("#original");
+    const boton = document.querySelector("#reproducir");
+    const estado = document.querySelector("#estado");
+
+    const tono2 = document.querySelector("#tono2");
+    const tono3 = document.querySelector("#tono3");
+    const volumen2 = document.querySelector("#volumen2");
+    const volumen3 = document.querySelector("#volumen3");
+
+    let contexto;
+    let fuenteOriginal;
+    let audioBuffer;
+    let nodos = [];
+    let urlAudio;
+
+    function mostrarValores() {
+      document.querySelector("#valorTono2").textContent =
+        Number(tono2.value) > 0 ? `+${tono2.value}` : tono2.value;
+      document.querySelector("#valorTono3").textContent =
+        Number(tono3.value) > 0 ? `+${tono3.value}` : tono3.value;
+      document.querySelector("#valorVolumen2").textContent = volumen2.value;
+      document.querySelector("#valorVolumen3").textContent = volumen3.value;
+    }
+
+    function detenerCopias() {
+      nodos.forEach(nodo => {
+        try { nodo.stop(); } catch (_) {}
+      });
+      nodos = [];
+    }
+
+    selector.addEventListener("change", async () => {
+      const archivo = selector.files[0];
+      if (!archivo) return;
+
+      if (urlAudio) URL.revokeObjectURL(urlAudio);
+      urlAudio = URL.createObjectURL(archivo);
+      original.src = urlAudio;
+      controles.hidden = false;
+      estado.textContent = "Preparando el audio…";
+
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        contexto = contexto || new AudioContext();
+
+        const datos = await archivo.arrayBuffer();
+        audioBuffer = await contexto.decodeAudioData(datos);
+
+        if (!fuenteOriginal) {
+          fuenteOriginal = contexto.createMediaElementSource(original);
+          fuenteOriginal.connect(contexto.destination);
+        }
+
+        estado.textContent = `Listo: ${archivo.name}`;
+      } catch (error) {
+        console.error(error);
+        estado.textContent = "No se pudo leer este archivo. Prueba con MP3 o WAV.";
+      }
+    });
+
+    async function reproducirCopia(semitonos, volumen, inicio) {
+      const fuente = contexto.createBufferSource();
+      const ganancia = contexto.createGain();
+
+      fuente.buffer = audioBuffer;
+
+      // La transposición cambia el tono y mantiene la reproducción sincronizada.
+      fuente.playbackRate.value = Math.pow(2, semitonos / 12);
+      ganancia.gain.value = volumen / 100;
+
+      fuente.connect(ganancia);
+      ganancia.connect(contexto.destination);
+      fuente.start(inicio);
+      nodos.push(fuente);
+    }
+
+    boton.addEventListener("click", async () => {
+      if (!audioBuffer) {
+        estado.textContent = "Primero selecciona una canción y espera a que se prepare.";
+        return;
+      }
+
+      try {
+        boton.disabled = true;
+        await contexto.resume();
+        detenerCopias();
+
+        const inicio = contexto.currentTime + 0.1;
+        original.currentTime = 0;
+        await original.play();
+
+        reproducirCopia(Number(tono2.value), Number(volumen2.value), inicio);
+        reproducirCopia(Number(tono3.value), Number(volumen3.value), inicio);
+
+        estado.textContent =
+          "Reproduciendo el original y las dos copias. El cambio de tono también cambia la velocidad.";
+      } catch (error) {
+        console.error(error);
+        estado.textContent = "No se pudo iniciar la reproducción.";
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    [tono2, tono3, volumen2, volumen3].forEach(control => {
+      control.addEventListener("input", mostrarValores);
+    });
+
+    mostrarValores();
+  </script>
 </body>
 </html>
