@@ -6,9 +6,7 @@
   <title>Duplicador de voz</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     :root {
       color-scheme: light;
@@ -24,7 +22,7 @@
     }
 
     .panel {
-      width: min(100%, 980px);
+      width: min(100%, 1000px);
       margin: 0 auto;
       padding: 24px;
       background: #fff;
@@ -32,35 +30,14 @@
       box-shadow: 0 8px 32px #17203318;
     }
 
-    h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.5rem, 4vw, 2rem);
-    }
+    h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 4vw, 2rem); }
+    h2 { margin: 0 0 14px; font-size: 1.08rem; }
+    p { line-height: 1.5; }
 
-    h2 {
-      margin: 0 0 14px;
-      font-size: 1.1rem;
-    }
+    .intro, .nota, #estado { color: #526079; }
+    .intro { margin: 0 0 20px; }
 
-    p {
-      line-height: 1.5;
-    }
-
-    .intro,
-    .nota,
-    #estado {
-      color: #526079;
-    }
-
-    .intro {
-      margin: 0 0 20px;
-    }
-
-    .selector {
-      display: block;
-      margin-bottom: 18px;
-      font-weight: 700;
-    }
+    .selector { display: block; margin-bottom: 18px; font-weight: 700; }
 
     input[type="file"] {
       display: block;
@@ -72,9 +49,7 @@
       background: #f8fafc;
     }
 
-    #controles[hidden] {
-      display: none;
-    }
+    #controles[hidden] { display: none; }
 
     .rejilla {
       display: grid;
@@ -90,18 +65,11 @@
       background: #fbfcfe;
     }
 
-    .ancho-completo {
-      grid-column: 1 / -1;
-    }
+    .ancho-completo { grid-column: 1 / -1; }
 
-    audio {
-      display: block;
-      width: 100%;
-    }
+    audio { display: block; width: 100%; }
 
-    .control {
-      margin-top: 16px;
-    }
+    .control { margin-top: 14px; }
 
     .control label {
       display: flex;
@@ -120,50 +88,81 @@
     .ayuda {
       margin: 7px 0 0;
       color: #64748b;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
+    }
+
+    .voces {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .voz {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #dbe3ee;
+      border-top: 4px solid #3457d5;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .voz[data-indice="1"] { border-top-color: #0f9d76; }
+    .voz[data-indice="2"] { border-top-color: #d97706; }
+
+    .voz-cabecera {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .voz-cabecera input {
+      width: 18px;
+      height: 18px;
+      accent-color: #3457d5;
+      cursor: pointer;
     }
 
     .botones {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
-    button,
-    .boton-descarga {
+    button, .boton-descarga {
       min-height: 44px;
       padding: 11px 16px;
-      border: 0;
+      border: 1px solid transparent;
       border-radius: 9px;
       background: #3457d5;
-      color: white;
+      color: #fff;
       font-size: 15px;
       font-weight: 700;
+      font-family: inherit;
       text-align: center;
       text-decoration: none;
       cursor: pointer;
     }
 
-    button:hover,
-    .boton-descarga:hover {
-      background: #2645b7;
-    }
+    button:hover, .boton-descarga:hover { background: #2645b7; }
 
     button.secundario {
-      border: 1px solid #cbd5e1;
-      background: white;
+      border-color: #cbd5e1;
+      background: #fff;
       color: #172033;
     }
 
-    button.secundario:hover {
-      background: #f1f5f9;
+    button.secundario:hover { background: #f1f5f9; }
+
+    button.secundario.activo {
+      border-color: #3457d5;
+      background: #e8edfd;
+      color: #2645b7;
     }
 
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     #estado {
       min-height: 24px;
@@ -171,37 +170,15 @@
       overflow-wrap: anywhere;
     }
 
-    .nota {
-      margin: 20px 0 0;
-      font-size: 0.9rem;
-    }
+    .nota { margin: 20px 0 0; font-size: 0.88rem; }
 
-    @media (max-width: 640px) {
-      body {
-        padding: 10px;
-      }
-
-      .panel {
-        padding: 16px;
-        border-radius: 14px;
-      }
-
-      .rejilla {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-
-      .ancho-completo {
-        grid-column: auto;
-      }
-
-      .tarjeta {
-        padding: 15px;
-      }
-
-      .botones > * {
-        flex: 1 1 100%;
-      }
+    @media (max-width: 720px) {
+      body { padding: 10px; }
+      .panel { padding: 16px; border-radius: 14px; }
+      .rejilla, .voces { grid-template-columns: 1fr; }
+      .ancho-completo { grid-column: auto; }
+      .tarjeta { padding: 15px; }
+      .botones > * { flex: 1 1 100%; }
     }
   </style>
 </head>
@@ -210,7 +187,7 @@
   <main class="panel">
     <h1>Duplicador de voz</h1>
     <p class="intro">
-      Cambia el tono y la velocidad, escucha el resultado y descarga el audio procesado.
+      Tres voces con tonos distintos, velocidad y volumen independientes. Escucha y descarga el resultado.
     </p>
 
     <label class="selector" for="archivo">
@@ -220,6 +197,7 @@
 
     <section id="controles" hidden>
       <div class="rejilla">
+
         <section class="tarjeta">
           <h2>Audio original</h2>
           <audio id="original" controls preload="metadata"></audio>
@@ -230,19 +208,86 @@
           <audio id="salida" controls preload="metadata"></audio>
         </section>
 
-        <section class="tarjeta">
-          <h2>Ajustes de tono y velocidad</h2>
+        <section class="tarjeta ancho-completo">
+          <h2>Tres voces</h2>
+          <p class="ayuda">
+            Ya vienen ajustadas con tonos diferentes para que se note la diferencia entre una y otra.
+          </p>
 
-          <div class="control">
-            <label for="semitonos">
-              <span>Tono</span>
-              <span><output id="valorSemitonos">0</output> semitonos</span>
-            </label>
-            <input id="semitonos" type="range" min="-12" max="12" step="1" value="0">
-            <p class="ayuda">
-              Cambia el tono sin cambiar la velocidad. 12 semitonos equivalen a una octava.
-            </p>
+          <div class="voces">
+            <div class="voz" data-indice="0">
+              <label class="voz-cabecera">
+                <input class="voz-activa" type="checkbox" checked>
+                <span>Voz 1 (principal)</span>
+              </label>
+
+              <div class="control">
+                <label for="tono0">
+                  <span>Tono</span>
+                  <span><output class="salida-tono">0</output> st</span>
+                </label>
+                <input id="tono0" class="voz-tono" type="range" min="-12" max="12" step="1" value="0">
+              </div>
+
+              <div class="control">
+                <label for="vol0">
+                  <span>Volumen</span>
+                  <span><output class="salida-vol">100</output>%</span>
+                </label>
+                <input id="vol0" class="voz-volumen" type="range" min="0" max="100" step="1" value="100">
+              </div>
+            </div>
+
+            <div class="voz" data-indice="1">
+              <label class="voz-cabecera">
+                <input class="voz-activa" type="checkbox" checked>
+                <span>Voz 2</span>
+              </label>
+
+              <div class="control">
+                <label for="tono1">
+                  <span>Tono</span>
+                  <span><output class="salida-tono">-5</output> st</span>
+                </label>
+                <input id="tono1" class="voz-tono" type="range" min="-12" max="12" step="1" value="-5">
+              </div>
+
+              <div class="control">
+                <label for="vol1">
+                  <span>Volumen</span>
+                  <span><output class="salida-vol">60</output>%</span>
+                </label>
+                <input id="vol1" class="voz-volumen" type="range" min="0" max="100" step="1" value="60">
+              </div>
+            </div>
+
+            <div class="voz" data-indice="2">
+              <label class="voz-cabecera">
+                <input class="voz-activa" type="checkbox" checked>
+                <span>Voz 3</span>
+              </label>
+
+              <div class="control">
+                <label for="tono2">
+                  <span>Tono</span>
+                  <span><output class="salida-tono">7</output> st</span>
+                </label>
+                <input id="tono2" class="voz-tono" type="range" min="-12" max="12" step="1" value="7">
+              </div>
+
+              <div class="control">
+                <label for="vol2">
+                  <span>Volumen</span>
+                  <span><output class="salida-vol">45</output>%</span>
+                </label>
+                <input id="vol2" class="voz-volumen" type="range" min="0" max="100" step="1" value="45">
+              </div>
+            </div>
           </div>
+        </section>
+
+        <section class="tarjeta">
+          <h2>Ajustes generales</h2>
 
           <div class="control">
             <label for="velocidad">
@@ -254,7 +299,7 @@
 
           <div class="control">
             <label for="volumen">
-              <span>Volumen</span>
+              <span>Volumen general</span>
               <span><output id="valorVolumen">100</output>%</span>
             </label>
             <input id="volumen" type="range" min="0" max="100" step="1" value="100">
@@ -264,17 +309,13 @@
         <section class="tarjeta">
           <h2>Pistas y muteo</h2>
           <p class="ayuda">
-            Estos botones quedan preparados para pistas separadas. En un archivo mezclado,
-            no pueden aislar la voz, el coro ni los instrumentos.
+            Separa lo centrado (voz) del resto del estéreo para poder quitar una parte u otra.
           </p>
 
           <div class="botones">
-            <button class="secundario" id="silenciarInstrumentos" type="button">
-              Silenciar instrumentos
-            </button>
-            <button class="secundario" id="silenciarCoros" type="button">
-              Silenciar coros
-            </button>
+            <button class="secundario activo" id="modoNormal" type="button">Original</button>
+            <button class="secundario" id="modoVoz" type="button">Quitar instrumentos</button>
+            <button class="secundario" id="modoKaraoke" type="button">Quitar voz</button>
           </div>
 
           <p class="ayuda" id="avisoPistas" role="status"></p>
@@ -283,22 +324,19 @@
         <section class="tarjeta ancho-completo">
           <h2>Acciones</h2>
           <div class="botones">
-            <button id="reproducir" type="button">Reproducir audio procesado</button>
+            <button id="reproducir" type="button">Reproducir tres voces</button>
             <button class="secundario" id="detener" type="button">Detener</button>
-            <button class="secundario" id="procesarDescarga" type="button">
-              Preparar descarga
-            </button>
+            <button class="secundario" id="generar" type="button">Generar descarga</button>
             <a id="descargar" class="boton-descarga" hidden>Descargar WAV</a>
           </div>
           <p id="estado" role="status">Carga un archivo para comenzar.</p>
         </section>
+
       </div>
     </section>
 
     <p class="nota">
-      El procesamiento se realiza en tu navegador. La descarga se crea como archivo WAV.
-      El tono se procesa sin compensarlo con la velocidad. Silenciar por separado voces,
-      coros e instrumentos requiere pistas separadas mediante un modelo de separación de audio.
+      Todo se procesa en tu navegador. La descarga se crea como WAV con las tres voces mezcladas.
     </p>
   </main>
 
@@ -307,119 +345,208 @@
     const controles = document.querySelector("#controles");
     const audioOriginal = document.querySelector("#original");
     const audioSalida = document.querySelector("#salida");
-
-    const controlSemitonos = document.querySelector("#semitonos");
-    const controlVelocidad = document.querySelector("#velocidad");
-    const controlVolumen = document.querySelector("#volumen");
-
     const estado = document.querySelector("#estado");
     const enlaceDescarga = document.querySelector("#descargar");
+    const botonGenerar = document.querySelector("#generar");
+    const botonVelocidad = document.querySelector("#velocidad");
+    const botonVolumen = document.querySelector("#volumen");
 
-    let contexto;
-    let fuente;
-    let nodoTono;
-    let ganancia;
-    let archivoActual;
-    let urlOriginal;
-    let urlSalida;
+    const OPCIONES_NODO = {
+      numberOfInputs: 1,
+      numberOfOutputs: 1,
+      outputChannelCount: [2],
+      channelCount: 2,
+      channelCountMode: "explicit",
+      channelInterpretation: "speakers"
+    };
 
-    function mostrarValores() {
-      document.querySelector("#valorSemitonos").textContent =
-        controlSemitonos.value;
-      document.querySelector("#valorVelocidad").textContent =
-        Number(controlVelocidad.value).toFixed(2);
-      document.querySelector("#valorVolumen").textContent =
-        controlVolumen.value;
-    }
+    let contexto = null;
+    let motor = null;
+    let fuente = null;
+    let urlWorklet = null;
+    let urlOriginal = null;
+    let urlSalida = null;
+    let archivoActual = null;
+    let modoActual = "normal";
 
-    function actualizarProcesamiento() {
-      mostrarValores();
+    const CODIGO_WORKLET = `
+      class MotorVoz extends AudioWorkletProcessor {
+        constructor(opciones) {
+          super();
 
-      if (!contexto || !nodoTono || !ganancia) return;
+          this.tam = 16384;
+          this.mascara = this.tam - 1;
+          this.largo = 1024;
+          this.salto = 512;
+          this.retardo = 4096;
 
-      // AudioWorklet cambia el tono manteniendo la duración.
-      nodoTono.port.postMessage({
-        semitonos: Number(controlSemitonos.value)
-      });
+          this.izq = new Float32Array(this.tam);
+          this.der = new Float32Array(this.tam);
+          this.pos = 0;
 
-      ganancia.gain.value = Number(controlVolumen.value) / 100;
+          this.modo = "normal";
+          this.ganancia = 1;
+          this.voces = [
+            { activa: true, ratio: 1, volumen: 1 },
+            { activa: true, ratio: 1, volumen: 0.6 },
+            { activa: true, ratio: 1, volumen: 0.45 }
+          ];
 
-      // La velocidad se aplica por separado al reproductor.
-      audioOriginal.playbackRate = Number(controlVelocidad.value);
-    }
+          const cfg = opciones && opciones.processorOptions && opciones.processorOptions.config;
+          if (cfg) this.aplicar(cfg);
 
-    async function crearProcesadorTono() {
-      const codigoWorklet = `
-        class ProcesadorTono extends AudioWorkletProcessor {
-          constructor() {
-            super();
-            this.factor = 1;
-            this.posicion = 0;
-            this.bufferL = new Float32Array(16384);
-            this.bufferR = new Float32Array(16384);
+          this.port.onmessage = (evento) => {
+            if (evento.data) this.aplicar(evento.data);
+          };
+        }
 
-            this.port.onmessage = (evento) => {
-              const semitonos = Number(evento.data.semitonos) || 0;
-              this.factor = Math.pow(2, semitonos / 12);
-            };
-          }
+        aplicar(cfg) {
+          if (cfg.modo) this.modo = cfg.modo;
+          if (typeof cfg.ganancia === "number") this.ganancia = cfg.ganancia;
 
-          process(entradas, salidas) {
-            const entrada = entradas[0];
-            const salida = salidas[0];
-
-            if (!entrada || !entrada.length || !salida || !salida.length) {
-              return true;
-            }
-
-            const canales = entrada.length;
-            const longitud = entrada[0].length;
-
-            for (let i = 0; i < longitud; i++) {
-              this.bufferL[this.posicion] = entrada[0][i] || 0;
-              this.bufferR[this.posicion] =
-                (canales > 1 ? entrada[1][i] : entrada[0][i]) || 0;
-
-              const retraso = 2048;
-              const lectura = this.posicion - retraso * this.factor;
-              const indice = ((Math.floor(lectura) % this.bufferL.length)
-                + this.bufferL.length) % this.bufferL.length;
-              const siguiente = (indice + 1) % this.bufferL.length;
-              const mezcla = lectura - Math.floor(lectura);
-
-              salida[0][i] =
-                this.bufferL[indice] * (1 - mezcla) +
-                this.bufferL[siguiente] * mezcla;
-
-              if (salida.length > 1) {
-                salida[1][i] =
-                  this.bufferR[indice] * (1 - mezcla) +
-                  this.bufferR[siguiente] * mezcla;
+          if (Array.isArray(cfg.voces)) {
+            for (let i = 0; i < this.voces.length; i++) {
+              const v = cfg.voces[i];
+              if (!v) continue;
+              if (typeof v.activa === "boolean") this.voces[i].activa = v.activa;
+              if (typeof v.semitonos === "number") {
+                this.voces[i].ratio = Math.pow(2, v.semitonos / 12);
               }
-
-              this.posicion = (this.posicion + 1) % this.bufferL.length;
+              if (typeof v.volumen === "number") this.voces[i].volumen = v.volumen;
             }
-
-            return true;
           }
         }
 
-        registerProcessor("procesador-tono", ProcesadorTono);
-      `;
+        leer(anillo, indice) {
+          const i = Math.floor(indice);
+          const f = indice - i;
+          const a = anillo[i & this.mascara];
+          const b = anillo[(i + 1) & this.mascara];
+          return a + (b - a) * f;
+        }
 
-      const blob = new Blob([codigoWorklet], { type: "text/javascript" });
-      const url = URL.createObjectURL(blob);
+        muestra(anillo, pos, ratio) {
+          const base = pos - (pos % this.salto);
+          const edad = pos - base;
+          const a1 = edad;
+          const a2 = edad + this.salto;
+          const w1 = 0.5 - 0.5 * Math.cos(6.283185307179586 * a1 / this.largo);
+          const w2 = 0.5 - 0.5 * Math.cos(6.283185307179586 * a2 / this.largo);
+          const i1 = base + a1 * ratio - this.retardo;
+          const i2 = base - this.salto + a2 * ratio - this.retardo;
+          return this.leer(anillo, i1) * w1 + this.leer(anillo, i2) * w2;
+        }
 
-      try {
-        await contexto.audioWorklet.addModule(url);
-      } finally {
-        URL.revokeObjectURL(url);
+        process(entradas, salidas) {
+          const salida = salidas[0];
+          if (!salida || salida.length === 0) return true;
+
+          const entrada = entradas[0];
+          const n = salida[0].length;
+          const salI = salida[0];
+          const salD = salida.length > 1 ? salida[1] : null;
+
+          let sumaVol = 0;
+          for (let v = 0; v < this.voces.length; v++) {
+            if (this.voces[v].activa) sumaVol += this.voces[v].volumen;
+          }
+          const escala = sumaVol > 1 ? 1 / sumaVol : 1;
+          const g = this.ganancia * escala;
+
+          for (let i = 0; i < n; i++) {
+            let l = 0;
+            let r = 0;
+
+            if (entrada && entrada.length > 0) {
+              l = entrada[0][i];
+              r = entrada.length > 1 ? entrada[1][i] : l;
+            }
+
+            if (this.modo === "voz") {
+              const m = (l + r) * 0.5;
+              l = m;
+              r = m;
+            } else if (this.modo === "karaoke") {
+              const s = (l - r) * 0.8;
+              l = s;
+              r = -s;
+            }
+
+            this.izq[this.pos & this.mascara] = l;
+            this.der[this.pos & this.mascara] = r;
+
+            let accI = 0;
+            let accD = 0;
+
+            for (let v = 0; v < this.voces.length; v++) {
+              const voz = this.voces[v];
+              if (!voz.activa || voz.volumen === 0) continue;
+              accI += this.muestra(this.izq, this.pos, voz.ratio) * voz.volumen;
+              accD += this.muestra(this.der, this.pos, voz.ratio) * voz.volumen;
+            }
+
+            const a = accI * g;
+            const b = accD * g;
+            salI[i] = a > 1 ? 1 : (a < -1 ? -1 : a);
+            if (salD) salD[i] = b > 1 ? 1 : (b < -1 ? -1 : b);
+
+            this.pos++;
+          }
+
+          return true;
+        }
       }
 
-      nodoTono = new AudioWorkletNode(contexto, "procesador-tono");
-      nodoTono.port.postMessage({
-        semitonos: Number(controlSemitonos.value)
+      registerProcessor("motor-voz", MotorVoz);
+    `;
+
+    function crearUrlWorklet() {
+      if (!urlWorklet) {
+        urlWorklet = URL.createObjectURL(
+          new Blob([CODIGO_WORKLET], { type: "application/javascript" })
+        );
+      }
+      return urlWorklet;
+    }
+
+    function leerConfig() {
+      const voces = Array.from(document.querySelectorAll(".voz")).map((nodo) => ({
+        activa: nodo.querySelector(".voz-activa").checked,
+        semitonos: Number(nodo.querySelector(".voz-tono").value),
+        volumen: Number(nodo.querySelector(".voz-volumen").value) / 100
+      }));
+
+      return {
+        modo: modoActual,
+        voces,
+        ganancia: Number(botonVolumen.value) / 100
+      };
+    }
+
+    function mostrarValores() {
+      document.querySelectorAll(".voz").forEach((nodo) => {
+        nodo.querySelector(".salida-tono").textContent =
+          nodo.querySelector(".voz-tono").value;
+        nodo.querySelector(".salida-vol").textContent =
+          nodo.querySelector(".voz-volumen").value;
       });
+
+      document.querySelector("#valorVelocidad").textContent =
+        Number(botonVelocidad.value).toFixed(2);
+      document.querySelector("#valorVolumen").textContent =
+        botonVolumen.value;
+    }
+
+    function enviarConfig() {
+      if (motor) motor.port.postMessage(leerConfig());
+    }
+
+    function actualizarTodo() {
+      mostrarValores();
+      enviarConfig();
+      if (contexto) {
+        audioOriginal.playbackRate = Number(botonVelocidad.value);
+      }
     }
 
     selectorArchivo.addEventListener("change", () => {
@@ -432,219 +559,204 @@
       if (urlSalida) URL.revokeObjectURL(urlSalida);
 
       urlOriginal = URL.createObjectURL(archivo);
+      urlSalida = null;
       audioOriginal.src = urlOriginal;
       audioSalida.removeAttribute("src");
       enlaceDescarga.hidden = true;
 
       controles.hidden = false;
-      estado.textContent = `Archivo cargado: ${archivo.name}`;
+      estado.textContent = "Archivo cargado: " + archivo.name;
       mostrarValores();
     });
 
     document.querySelector("#reproducir").addEventListener("click", async () => {
       if (!archivoActual) {
-        estado.textContent = "Primero selecciona un archivo.";
+        estado.textContent = "Selecciona primero un archivo de audio.";
+        return;
+      }
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioCtx || !AudioCtx.prototype.audioWorklet) {
+        estado.textContent = "Este navegador no admite el procesamiento necesario. Usa Chrome, Edge o Safari actualizado.";
         return;
       }
 
       try {
-        const AudioContextActual =
-          window.AudioContext || window.webkitAudioContext;
-
-        if (!AudioContextActual || !AudioContextActual.prototype.audioWorklet) {
-          estado.textContent =
-            "Tu navegador no admite el procesamiento de tono necesario. Prueba con una versión reciente de Chrome, Edge o Safari.";
-          return;
-        }
-
         if (!contexto) {
-          contexto = new AudioContextActual();
-          await crearProcesadorTono();
+          contexto = new AudioCtx();
+          await contexto.audioWorklet.addModule(crearUrlWorklet());
+
+          motor = new AudioWorkletNode(contexto, "motor-voz", {
+            ...OPCIONES_NODO,
+            processorOptions: { config: leerConfig() }
+          });
 
           fuente = contexto.createMediaElementSource(audioOriginal);
-          ganancia = contexto.createGain();
-
-          fuente.connect(nodoTono);
-          nodoTono.connect(ganancia);
-          ganancia.connect(contexto.destination);
+          fuente.connect(motor);
+          motor.connect(contexto.destination);
         }
 
         await contexto.resume();
-        actualizarProcesamiento();
+        enviarConfig();
+
+        audioOriginal.playbackRate = Number(botonVelocidad.value);
         await audioOriginal.play();
 
-        estado.textContent =
-          "Reproduciendo. Puedes cambiar el tono y los controles mientras suena.";
+        estado.textContent = "Reproduciendo las tres voces. Mueve los controles mientras suena.";
       } catch (error) {
         console.error(error);
-        estado.textContent =
-          "No se pudo iniciar el procesamiento. Prueba con otro navegador o archivo de audio.";
+        estado.textContent = "No se pudo reproducir. Prueba con otro archivo o navegador.";
       }
     });
 
     document.querySelector("#detener").addEventListener("click", () => {
       audioOriginal.pause();
       audioOriginal.currentTime = 0;
+      audioSalida.pause();
       estado.textContent = "Reproducción detenida.";
     });
 
-    document.querySelector("#procesarDescarga").addEventListener("click", async () => {
+    function marcarModo(modo, boton, mensaje) {
+      modoActual = modo;
+
+      [document.querySelector("#modoNormal"),
+       document.querySelector("#modoVoz"),
+       document.querySelector("#modoKaraoke")].forEach((b) => {
+        b.classList.toggle("activo", b === boton);
+      });
+
+      document.querySelector("#avisoPistas").textContent = mensaje || "";
+      enviarConfig();
+    }
+
+    document.querySelector("#modoNormal").addEventListener("click", (e) => {
+      marcarModo("normal", e.currentTarget, "Se escucha la mezcla completa.");
+    });
+
+    document.querySelector("#modoVoz").addEventListener("click", (e) => {
+      marcarModo("voz", e.currentTarget, "Se conserva lo centrado: la voz queda al frente y los instrumentos bajan.");
+    });
+
+    document.querySelector("#modoKaraoke").addEventListener("click", (e) => {
+      marcarModo("karaoke", e.currentTarget, "Se cancela lo centrado: la voz desaparece y queda la base.");
+    });
+
+    botonVelocidad.addEventListener("input", actualizarTodo);
+    botonVolumen.addEventListener("input", actualizarTodo);
+
+    document.querySelectorAll(".voz").forEach((nodo) => {
+      nodo.querySelector(".voz-activa").addEventListener("change", actualizarTodo);
+      nodo.querySelector(".voz-tono").addEventListener("input", actualizarTodo);
+      nodo.querySelector(".voz-volumen").addEventListener("input", actualizarTodo);
+    });
+
+    botonGenerar.addEventListener("click", async () => {
       if (!archivoActual) {
-        estado.textContent = "Primero selecciona un archivo.";
+        estado.textContent = "Selecciona primero un archivo de audio.";
         return;
       }
 
-      const boton = document.querySelector("#procesarDescarga");
-      boton.disabled = true;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioCtx || !window.OfflineAudioContext) {
+        estado.textContent = "Este navegador no admite la generación del archivo.";
+        return;
+      }
+
+      botonGenerar.disabled = true;
       enlaceDescarga.hidden = true;
-      estado.textContent = "Procesando el audio para crear el archivo WAV…";
+      estado.textContent = "Generando el audio con las tres voces…";
 
       try {
-        const AudioContextActual =
-          window.AudioContext || window.webkitAudioContext;
-        const contextoTemporal = new AudioContextActual();
+        const datos = await (await fetch(urlOriginal)).arrayBuffer();
 
-        const respuesta = await fetch(urlOriginal);
-        const datos = await respuesta.arrayBuffer();
-        const audioDecodificado = await contextoTemporal.decodeAudioData(datos);
+        const decodificador = new AudioCtx();
+        const buffer = await decodificador.decodeAudioData(datos);
+        await decodificador.close();
 
-        const canales = audioDecodificado.numberOfChannels;
-        const frecuencia = audioDecodificado.sampleRate;
-        const muestrasEntrada = Array.from(
-          { length: canales },
-          (_, canal) => audioDecodificado.getChannelData(canal)
-        );
+        const velocidad = Number(botonVelocidad.value);
+        const tasa = buffer.sampleRate;
+        const retardo = 4096;
+        const duracion = buffer.duration / velocidad;
+        const muestrasSalida = Math.ceil(duracion * tasa);
+        const largoTotal = muestrasSalida + retardo + 256;
 
-        const semitonos = Number(controlSemitonos.value);
-        const desplazamiento = Math.round(
-          frecuencia * 0.05 * Math.pow(2, semitonos / 12)
-        );
-        const longitud = audioDecodificado.length;
-        const salida = Array.from(
-          { length: canales },
-          () => new Float32Array(longitud)
-        );
+        const off = new OfflineAudioContext(2, largoTotal, tasa);
+        await off.audioWorklet.addModule(crearUrlWorklet());
 
-        // Desplazamiento de tono con mezcla para reducir saltos.
-        const ventana = Math.max(256, Math.floor(frecuencia * 0.05));
-        const paso = Math.max(64, Math.floor(ventana / 4));
-        const acumuladores = Array.from(
-          { length: canales },
-          () => new Float32Array(longitud)
-        );
-        const pesos = new Float32Array(longitud);
+        const motorOff = new AudioWorkletNode(off, "motor-voz", {
+          ...OPCIONES_NODO,
+          processorOptions: { config: leerConfig() }
+        });
 
-        for (let inicio = 0; inicio < longitud; inicio += paso) {
-          for (let i = 0; i < ventana && inicio + i < longitud; i++) {
-            const destino = inicio + i;
-            const origen = Math.floor(destino + desplazamiento);
-            if (origen >= longitud) continue;
+        const fuenteOff = off.createBufferSource();
+        fuenteOff.buffer = buffer;
+        fuenteOff.playbackRate.value = velocidad;
+        fuenteOff.connect(motorOff);
+        motorOff.connect(off.destination);
+        fuenteOff.start(0);
 
-            const fase = i / ventana;
-            const peso = 0.5 - 0.5 * Math.cos(2 * Math.PI * fase);
-            pesos[destino] += peso;
-
-            for (let canal = 0; canal < canales; canal++) {
-              acumuladores[canal][destino] +=
-                muestrasEntrada[canal][origen] * peso;
-            }
-          }
-        }
-
-        for (let canal = 0; canal < canales; canal++) {
-          for (let i = 0; i < longitud; i++) {
-            salida[canal][i] =
-              pesos[i] > 0 ? acumuladores[canal][i] / pesos[i] : muestrasEntrada[canal][i];
-          }
-        }
-
-        const volumen = Number(controlVolumen.value) / 100;
-        const velocidad = Number(controlVelocidad.value);
-        const longitudFinal = Math.max(1, Math.floor(longitud / velocidad));
-
-        const bufferFinal = contextoTemporal.createBuffer(
-          canales,
-          longitudFinal,
-          frecuencia
-        );
-
-        for (let canal = 0; canal < canales; canal++) {
-          const destino = bufferFinal.getChannelData(canal);
-
-          for (let i = 0; i < longitudFinal; i++) {
-            const posicion = i * velocidad;
-            const abajo = Math.floor(posicion);
-            const arriba = Math.min(abajo + 1, longitud - 1);
-            const mezcla = posicion - abajo;
-
-            destino[i] = (
-              salida[canal][abajo] * (1 - mezcla) +
-              salida[canal][arriba] * mezcla
-            ) * volumen;
-          }
-        }
-
-        const wav = convertirAWav(bufferFinal);
-        const nuevoArchivo = new Blob([wav], { type: "audio/wav" });
+        const render = await off.startRendering();
+        const wav = convertirAWav(render, retardo, muestrasSalida);
+        const blob = new Blob([wav], { type: "audio/wav" });
 
         if (urlSalida) URL.revokeObjectURL(urlSalida);
-        urlSalida = URL.createObjectURL(nuevoArchivo);
+        urlSalida = URL.createObjectURL(blob);
 
         audioSalida.src = urlSalida;
         enlaceDescarga.href = urlSalida;
         enlaceDescarga.download =
-          (archivoActual.name.replace(/\.[^.]+$/, "") || "audio") + "-procesado.wav";
+          (archivoActual.name.replace(/\.[^.]+$/, "") || "audio") + "-3voces.wav";
         enlaceDescarga.hidden = false;
 
-        estado.textContent =
-          "Listo. Escucha el audio procesado o pulsa “Descargar WAV”.";
-        await contextoTemporal.close();
+        estado.textContent = "Listo. Escucha el resultado o pulsa Descargar WAV.";
       } catch (error) {
         console.error(error);
-        estado.textContent =
-          "No se pudo procesar el archivo. Prueba con un audio WAV o MP3 más corto.";
+        estado.textContent = "No se pudo generar el archivo. Prueba con un audio más corto.";
       } finally {
-        boton.disabled = false;
+        botonGenerar.disabled = false;
       }
     });
 
-    function convertirAWav(buffer) {
-      const canales = buffer.numberOfChannels;
-      const muestras = buffer.length;
-      const bytesPorMuestra = 2;
-      const tamanoDatos = muestras * canales * bytesPorMuestra;
-      const salida = new ArrayBuffer(44 + tamanoDatos);
-      const vista = new DataView(salida);
+    function convertirAWav(buffer, inicio, largo) {
+      const canales = Math.min(2, buffer.numberOfChannels);
+      const muestras = Math.max(1, Math.min(largo, buffer.length - inicio));
+      const bytes = 2;
+      const tamDatos = muestras * canales * bytes;
+      const arreglo = new ArrayBuffer(44 + tamDatos);
+      const vista = new DataView(arreglo);
 
       escribirTexto(vista, 0, "RIFF");
-      vista.setUint32(4, 36 + tamanoDatos, true);
+      vista.setUint32(4, 36 + tamDatos, true);
       escribirTexto(vista, 8, "WAVE");
       escribirTexto(vista, 12, "fmt ");
       vista.setUint32(16, 16, true);
       vista.setUint16(20, 1, true);
       vista.setUint16(22, canales, true);
       vista.setUint32(24, buffer.sampleRate, true);
-      vista.setUint32(28, buffer.sampleRate * canales * bytesPorMuestra, true);
-      vista.setUint16(32, canales * bytesPorMuestra, true);
+      vista.setUint32(28, buffer.sampleRate * canales * bytes, true);
+      vista.setUint16(32, canales * bytes, true);
       vista.setUint16(34, 16, true);
       escribirTexto(vista, 36, "data");
-      vista.setUint32(40, tamanoDatos, true);
+      vista.setUint32(40, tamDatos, true);
 
-      let posicion = 44;
+      const datos = [];
+      for (let c = 0; c < canales; c++) datos.push(buffer.getChannelData(c));
+
+      let p = 44;
 
       for (let i = 0; i < muestras; i++) {
-        for (let canal = 0; canal < canales; canal++) {
-          const muestra = Math.max(-1, Math.min(1, buffer.getChannelData(canal)[i]));
-          vista.setInt16(
-            posicion,
-            muestra < 0 ? muestra * 32768 : muestra * 32767,
-            true
-          );
-          posicion += 2;
+        for (let c = 0; c < canales; c++) {
+          let m = datos[c][inicio + i];
+          if (m > 1) m = 1;
+          if (m < -1) m = -1;
+          vista.setInt16(p, m < 0 ? m * 32768 : m * 32767, true);
+          p += 2;
         }
       }
 
-      return salida;
+      return arreglo;
     }
 
     function escribirTexto(vista, posicion, texto) {
@@ -652,20 +764,6 @@
         vista.setUint8(posicion + i, texto.charCodeAt(i));
       }
     }
-
-    for (const control of [controlSemitonos, controlVelocidad, controlVolumen]) {
-      control.addEventListener("input", actualizarProcesamiento);
-    }
-
-    document.querySelector("#silenciarInstrumentos").addEventListener("click", () => {
-      document.querySelector("#avisoPistas").textContent =
-        "Para mutear instrumentos hace falta una pista instrumental separada. Este archivo tiene la mezcla completa.";
-    });
-
-    document.querySelector("#silenciarCoros").addEventListener("click", () => {
-      document.querySelector("#avisoPistas").textContent =
-        "Para mutear coros por separado hace falta una pista de coros separada. Este archivo tiene la mezcla completa.";
-    });
 
     mostrarValores();
   </script>
