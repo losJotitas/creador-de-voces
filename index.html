@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duplicador de voz</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <main class="panel">
+    <h1>Duplicador de voz</h1>
+    <p class="intro">Carga un audio y escucha una copia con cambios de tono y velocidad.</p>
+
+    <label for="archivo">Selecciona un audio</label>
+    <input id="archivo" type="file" accept="audio/*">
+
+    <section id="controles" hidden>
+      <h2>Audio original</h2>
+      <audio id="original" controls></audio>
+
+      <h2>Voz duplicada</h2>
+
+      <label for="tono">Tono: <span id="valorTono">1.00</span></label>
+      <input id="tono" type="range" min="0.5" max="2" step="0.01" value="1">
+
+      <label for="velocidad">Velocidad: <span id="valorVelocidad">1.00</span></label>
+      <input id="velocidad" type="range" min="0.5" max="2" step="0.01" value="1">
+
+      <label for="volumen">Volumen de la copia: <span id="valorVolumen">70</span>%</label>
+      <input id="volumen" type="range" min="0" max="100" step="1" value="70">
+
+      <button id="reproducir" type="button">Reproducir copia</button>
+      <p id="estado" role="status">Carga un archivo para comenzar.</p>
+    </section>
+
+    <p class="nota">
+      Esta versión reproduce el audio modificado en esta página; todavía no exporta
+      un archivo nuevo. El audio se procesa en tu navegador.
+    </p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
