@@ -7,7 +7,6 @@
 
   <style>
     * { box-sizing: border-box; }
-
     [hidden] { display: none !important; }
 
     :root {
@@ -17,14 +16,10 @@
       background: #eef2f8;
     }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 20px;
-    }
+    body { margin: 0; min-height: 100vh; padding: 20px; }
 
     .panel {
-      width: min(100%, 1000px);
+      width: min(100%, 1040px);
       margin: 0 auto;
       padding: 26px;
       background: #fff;
@@ -33,7 +28,7 @@
     }
 
     h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 4vw, 2rem); }
-    h2 { margin: 0 0 14px; font-size: 1.08rem; }
+    h2 { margin: 0 0 14px; font-size: 1.05rem; }
     p { line-height: 1.55; }
 
     .intro, .nota, #estado, .ayuda { color: #526079; }
@@ -75,9 +70,10 @@
     .control label {
       display: flex;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 8px;
       font-weight: 700;
+      font-size: 0.93rem;
     }
 
     input[type="range"] {
@@ -86,10 +82,38 @@
       accent-color: #3457d5;
     }
 
-    .ayuda {
-      margin: 7px 0 0;
-      font-size: 0.87rem;
+    select {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #172033;
+      font-size: 14px;
+      font-family: inherit;
     }
+
+    .ayuda { margin: 7px 0 0; font-size: 0.86rem; }
+
+    .recetas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .recetas button {
+      min-height: 38px;
+      padding: 8px 13px;
+      border-color: #cbd5e1;
+      background: #fff;
+      color: #172033;
+      font-size: 13.5px;
+    }
+
+    .recetas button:hover { background: #eef2ff; border-color: #3457d5; }
 
     .voces {
       display: grid;
@@ -104,17 +128,18 @@
       border-top: 4px solid #3457d5;
       border-radius: 12px;
       background: #fff;
+      transition: opacity 0.15s;
     }
 
     .voz[data-indice="1"] { border-top-color: #0f9d76; }
     .voz[data-indice="2"] { border-top-color: #d97706; }
-
-    .voz.apagada { opacity: 0.5; }
+    .voz.apagada { opacity: 0.45; }
 
     .voz-cabecera {
       display: flex;
       align-items: center;
       gap: 9px;
+      margin-bottom: 4px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -124,6 +149,13 @@
       height: 18px;
       accent-color: #3457d5;
       cursor: pointer;
+    }
+
+    .intervalo {
+      margin: 6px 0 0;
+      color: #3457d5;
+      font-size: 0.86rem;
+      font-weight: 700;
     }
 
     .botones {
@@ -166,10 +198,7 @@
       color: #2645b7;
     }
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
     #estado {
       min-height: 24px;
@@ -180,18 +209,16 @@
     #avisoPistas { margin: 12px 0 0; }
     #avisoPistas.alerta { color: #a63a1c; font-weight: 700; }
 
-    .nota {
-      margin: 20px 0 0;
-      font-size: 0.87rem;
-    }
+    .nota { margin: 20px 0 0; font-size: 0.87rem; }
 
-    @media (max-width: 720px) {
+    @media (max-width: 800px) {
       body { padding: 10px; }
       .panel { padding: 16px; border-radius: 14px; }
       .rejilla, .voces { grid-template-columns: 1fr; }
       .ancho { grid-column: auto; }
       .tarjeta { padding: 15px; }
       .botones > * { flex: 1 1 100%; }
+      .recetas button { flex: 1 1 45%; }
     }
   </style>
 </head>
@@ -200,7 +227,8 @@
   <main class="panel">
     <h1>Duplicador de voz</h1>
     <p class="intro">
-      Tres voces con tonos diferentes. Activa o desactiva cada una y la copia se vuelve a generar al momento.
+      Armonías reales: la voz principal manda y la 2ª y 3ª la acompañan. Ahora el tono conserva el
+      cuerpo de la garganta, así que ninguna suena a demonio ni a ardilla.
     </p>
 
     <label class="selector" for="archivo">
@@ -222,24 +250,40 @@
         </section>
 
         <section class="tarjeta ancho">
-          <h2>Tres voces</h2>
-          <p class="ayuda">
-            Vienen configuradas con tonos distintos para que se note la diferencia entre una y otra.
-          </p>
+          <h2>Armonías</h2>
+
+          <div class="recetas">
+            <button class="secundario" id="recetaTrio" type="button">Trío clásico (3ª + 5ª)</button>
+            <button class="secundario" id="recetaMixto" type="button">Dúo mixto (fem. + masc.)</button>
+            <button class="secundario" id="recetaOctavas" type="button">Octavas</button>
+            <button class="secundario" id="recetaSolo" type="button">Solo voz principal</button>
+          </div>
 
           <div class="voces">
             <div class="voz" data-indice="0">
               <label class="voz-cabecera">
                 <input class="voz-activa" type="checkbox" checked>
-                <span>Voz 1 (principal)</span>
+                <span>Voz 1 · principal</span>
               </label>
 
               <div class="control">
                 <label for="tono0">
-                  <span>Tono</span>
+                  <span>Intervalo</span>
                   <span><output class="salida-tono">0</output> st</span>
                 </label>
                 <input id="tono0" class="voz-tono" type="range" min="-12" max="12" step="1" value="0">
+                <p class="intervalo">Unísono</p>
+              </div>
+
+              <div class="control">
+                <label for="timbre0"><span>Timbre</span></label>
+                <select id="timbre0" class="voz-timbre">
+                  <option value="0.25" selected>Natural (misma persona)</option>
+                  <option value="0.6">Femenino</option>
+                  <option value="0.45">Masculino</option>
+                  <option value="0">Neutro (formantes fijos)</option>
+                  <option value="1">Sin corregir (extremo)</option>
+                </select>
               </div>
 
               <div class="control">
@@ -259,18 +303,30 @@
 
               <div class="control">
                 <label for="tono1">
-                  <span>Tono</span>
-                  <span><output class="salida-tono">-5</output> st</span>
+                  <span>Intervalo</span>
+                  <span><output class="salida-tono">4</output> st</span>
                 </label>
-                <input id="tono1" class="voz-tono" type="range" min="-12" max="12" step="1" value="-5">
+                <input id="tono1" class="voz-tono" type="range" min="-12" max="12" step="1" value="4">
+                <p class="intervalo">3ª mayor arriba</p>
+              </div>
+
+              <div class="control">
+                <label for="timbre1"><span>Timbre</span></label>
+                <select id="timbre1" class="voz-timbre">
+                  <option value="0.25" selected>Natural (misma persona)</option>
+                  <option value="0.6">Femenino</option>
+                  <option value="0.45">Masculino</option>
+                  <option value="0">Neutro (formantes fijos)</option>
+                  <option value="1">Sin corregir (extremo)</option>
+                </select>
               </div>
 
               <div class="control">
                 <label for="vol1">
                   <span>Volumen</span>
-                  <span><output class="salida-vol">60</output>%</span>
+                  <span><output class="salida-vol">48</output>%</span>
                 </label>
-                <input id="vol1" class="voz-volumen" type="range" min="0" max="100" step="1" value="60">
+                <input id="vol1" class="voz-volumen" type="range" min="0" max="100" step="1" value="48">
               </div>
             </div>
 
@@ -282,21 +338,39 @@
 
               <div class="control">
                 <label for="tono2">
-                  <span>Tono</span>
+                  <span>Intervalo</span>
                   <span><output class="salida-tono">7</output> st</span>
                 </label>
                 <input id="tono2" class="voz-tono" type="range" min="-12" max="12" step="1" value="7">
+                <p class="intervalo">5ª justa arriba</p>
+              </div>
+
+              <div class="control">
+                <label for="timbre2"><span>Timbre</span></label>
+                <select id="timbre2" class="voz-timbre">
+                  <option value="0.25" selected>Natural (misma persona)</option>
+                  <option value="0.6">Femenino</option>
+                  <option value="0.45">Masculino</option>
+                  <option value="0">Neutro (formantes fijos)</option>
+                  <option value="1">Sin corregir (extremo)</option>
+                </select>
               </div>
 
               <div class="control">
                 <label for="vol2">
                   <span>Volumen</span>
-                  <span><output class="salida-vol">45</output>%</span>
+                  <span><output class="salida-vol">34</output>%</span>
                 </label>
-                <input id="vol2" class="voz-volumen" type="range" min="0" max="100" step="1" value="45">
+                <input id="vol2" class="voz-volumen" type="range" min="0" max="100" step="1" value="34">
               </div>
             </div>
           </div>
+
+          <p class="ayuda">
+            Timbre <strong>Femenino</strong> con +4 a +7 semitonos da voz de mujer.
+            Timbre <strong>Masculino</strong> con −4 a −7 da voz grave de hombre.
+            <strong>Natural</strong> es la armonía de la misma persona, la que no llama la atención.
+          </p>
         </section>
 
         <section class="tarjeta">
@@ -322,7 +396,7 @@
         <section class="tarjeta">
           <h2>Pistas y muteo</h2>
           <p class="ayuda">
-            Separa la voz (centro) de lo demás (los lados) para quitar una parte u otra.
+            Separa la voz (centro) de lo demás (los lados) para quedarte con una parte.
           </p>
 
           <div class="botones">
@@ -341,7 +415,7 @@
         <section class="tarjeta ancho">
           <h2>Acciones</h2>
           <div class="botones">
-            <button id="reproducir" type="button">Reproducir tres voces</button>
+            <button id="reproducir" type="button">Reproducir armonías</button>
             <button class="secundario" id="detener" type="button">Detener</button>
             <a id="descargar" class="boton-descarga" hidden>Descargar WAV</a>
           </div>
@@ -352,486 +426,749 @@
     </section>
 
     <p class="nota">
-      Todo se procesa en tu navegador. Cada cambio vuelve a generar la copia y el enlace de descarga.
+      Todo se procesa en tu navegador. Cada cambio regenera la copia y el enlace de descarga.
     </p>
   </main>
 
   <script>
-    const archivoInput = document.querySelector("#archivo");
-    const controles = document.querySelector("#controles");
-    const original = document.querySelector("#original");
-    const salida = document.querySelector("#salida");
-    const estado = document.querySelector("#estado");
-    const avisoPistas = document.querySelector("#avisoPistas");
-    const descarga = document.querySelector("#descargar");
-    const velocidad = document.querySelector("#velocidad");
-    const volGeneral = document.querySelector("#volumen");
-    const botonReproducir = document.querySelector("#reproducir");
-    const botonDetener = document.querySelector("#detener");
+    (function () {
+      "use strict";
 
-    const SALTO = 512;
-    const VENTANA = new Float32Array(1026);
+      const archivoInput = document.querySelector("#archivo");
+      const controles = document.querySelector("#controles");
+      const original = document.querySelector("#original");
+      const salida = document.querySelector("#salida");
+      const estado = document.querySelector("#estado");
+      const avisoPistas = document.querySelector("#avisoPistas");
+      const descarga = document.querySelector("#descargar");
+      const velocidad = document.querySelector("#velocidad");
+      const volGeneral = document.querySelector("#volumen");
+      const botonReproducir = document.querySelector("#reproducir");
+      const botonDetener = document.querySelector("#detener");
 
-    for (let i = 0; i <= 1024; i++) {
-      const s = Math.sin((Math.PI * i) / 1024);
-      VENTANA[i] = s * s;
-    }
+      const SALTO = 512;
 
-    let fuente = null;
-    let base = { izq: null, der: null };
-    let modo = "normal";
-    let esMonoElArchivo = false;
-    let urlOriginal = null;
-    let urlSalida = null;
-    let nombreArchivo = "audio";
-    let temporizador = null;
-    let decodificador = null;
-
-    function leer(datos, posicion) {
-      if (posicion < 0) return 0;
-
-      const i = posicion | 0;
-      const n = datos.length;
-
-      if (i >= n - 1) return i === n - 1 ? datos[i] : 0;
-
-      const f = posicion - i;
-      return datos[i] + (datos[i + 1] - datos[i]) * f;
-    }
-
-    function detectarMono(izq, der) {
-      if (izq === der) return true;
-
-      const n = Math.min(izq.length, 200000);
-      let distintos = 0;
-      let total = 0;
-
-      for (let i = 0; i < n; i += 13) {
-        total++;
-        if (Math.abs(izq[i] - der[i]) > 1e-4) distintos++;
+      const VENTANA = new Float32Array(1026);
+      for (let i = 0; i <= 1024; i++) {
+        const s = Math.sin((Math.PI * i) / 1024);
+        VENTANA[i] = s * s;
       }
 
-      return total === 0 || distintos / total < 0.02;
-    }
+      const ANCLAS = [
+        { hz: 250, q: 1.0 },
+        { hz: 700, q: 1.1 },
+        { hz: 2000, q: 1.1 },
+        { hz: 5000, q: 1.0 }
+      ];
 
-    function leerVoces() {
-      return Array.from(document.querySelectorAll(".voz")).map((nodo) => ({
-        activa: nodo.querySelector(".voz-activa").checked,
-        semitonos: Number(nodo.querySelector(".voz-tono").value),
-        volumen: Number(nodo.querySelector(".voz-volumen").value) / 100
-      }));
-    }
-
-    function mostrarValores() {
-      document.querySelectorAll(".voz").forEach((nodo) => {
-        nodo.querySelector(".salida-tono").textContent =
-          nodo.querySelector(".voz-tono").value;
-        nodo.querySelector(".salida-vol").textContent =
-          nodo.querySelector(".voz-volumen").value;
-        nodo.classList.toggle(
-          "apagada",
-          !nodo.querySelector(".voz-activa").checked
-        );
-      });
-
-      document.querySelector("#valorVelocidad").textContent =
-        Number(velocidad.value).toFixed(2);
-      document.querySelector("#valorVolumen").textContent = volGeneral.value;
-    }
-
-    function prepararBase() {
-      if (!fuente) return;
-
-      const { izq, der, largo } = fuente;
-
-      if (modo === "normal") {
-        base = { izq, der };
-        return;
-      }
-
-      const bI = new Float32Array(largo);
-      const bD = new Float32Array(largo);
-
-      if (modo === "voz") {
-        for (let i = 0; i < largo; i++) {
-          const m = (izq[i] + der[i]) * 0.5;
-          bI[i] = m;
-          bD[i] = m;
-        }
-        base = { izq: bI, der: bD };
-        return;
-      }
-
-      if (modo === "karaoke") {
-        for (let i = 0; i < largo; i++) {
-          const d = (izq[i] - der[i]) * 0.5;
-          bI[i] = d;
-          bD[i] = d;
-        }
-        base = { izq: bI, der: bD };
-        return;
-      }
-
-      const a = 0.9874;
-
-      let xI = 0;
-      let yI = 0;
-      let xD = 0;
-      let yD = 0;
-
-      for (let i = 0; i < largo; i++) {
-        const nI = izq[i];
-        const nD = der[i];
-
-        yI = a * (yI + nI - xI);
-        yD = a * (yD + nD - xD);
-
-        xI = nI;
-        xD = nD;
-
-        bI[i] = yI;
-        bD[i] = yD;
-      }
-
-      base = { izq: bI, der: bD };
-    }
-
-    function aWav(izq, der, tasa) {
-      const n = izq.length;
-      const buffer = new ArrayBuffer(44 + n * 4);
-      const vista = new DataView(buffer);
-
-      const texto = (pos, txt) => {
-        for (let i = 0; i < txt.length; i++) {
-          vista.setUint8(pos + i, txt.charCodeAt(i));
-        }
+      const NOMBRES = {
+        "-12": "8ª abajo",
+        "-11": "7ª mayor abajo",
+        "-10": "7ª menor abajo",
+        "-9": "6ª mayor abajo",
+        "-8": "6ª menor abajo",
+        "-7": "5ª justa abajo",
+        "-6": "4ª aumentada abajo",
+        "-5": "4ª justa abajo",
+        "-4": "3ª mayor abajo",
+        "-3": "3ª menor abajo",
+        "-2": "2ª mayor abajo",
+        "-1": "2ª menor abajo",
+        "0": "Unísono",
+        "1": "2ª menor arriba",
+        "2": "2ª mayor arriba",
+        "3": "3ª menor arriba",
+        "4": "3ª mayor arriba",
+        "5": "4ª justa arriba",
+        "6": "4ª aumentada arriba",
+        "7": "5ª justa arriba",
+        "8": "6ª menor arriba",
+        "9": "6ª mayor arriba",
+        "10": "7ª menor arriba",
+        "11": "7ª mayor arriba",
+        "12": "8ª arriba"
       };
 
-      texto(0, "RIFF");
-      vista.setUint32(4, 36 + n * 4, true);
-      texto(8, "WAVE");
-      texto(12, "fmt ");
-      vista.setUint32(16, 16, true);
-      vista.setUint16(20, 1, true);
-      vista.setUint16(22, 2, true);
-      vista.setUint32(24, tasa, true);
-      vista.setUint32(28, tasa * 4, true);
-      vista.setUint16(32, 4, true);
-      vista.setUint16(34, 16, true);
-      texto(36, "data");
-      vista.setUint32(40, n * 4, true);
+      let fuente = null;
+      let base = { izq: null, der: null };
+      let envolvente = null;
+      let modo = "normal";
+      let urlOriginal = null;
+      let urlSalida = null;
+      let nombreArchivo = "audio";
+      let temporizador = null;
+      let decodificador = null;
 
-      let p = 44;
+      /* ---------- lectura de muestras ---------- */
 
-      for (let i = 0; i < n; i++) {
-        let l = izq[i] * 32767;
-        let r = der[i] * 32767;
-
-        if (l > 32767) l = 32767;
-        if (l < -32768) l = -32768;
-        if (r > 32767) r = 32767;
-        if (r < -32768) r = -32768;
-
-        vista.setInt16(p, l, true);
-        p += 2;
-        vista.setInt16(p, r, true);
-        p += 2;
+      function leer(datos, pos) {
+        if (pos < 0) return 0;
+        const n = datos.length;
+        const i = pos | 0;
+        if (i >= n - 1) return i === n - 1 ? datos[i] : 0;
+        const f = pos - i;
+        return datos[i] + (datos[i + 1] - datos[i]) * f;
       }
 
-      return buffer;
-    }
+      /* ---------- FFT para el análisis de formantes ---------- */
 
-    function procesar() {
-      if (!fuente || !base.izq) return;
+      function fft(re, im, invertir) {
+        const n = re.length;
 
-      const speed = Number(velocidad.value);
-      const general = Number(volGeneral.value) / 100;
-      const voces = leerVoces().filter(
-        (v) => v.activa && v.volumen > 0
-      );
-
-      const sI = base.izq;
-      const sD = base.der;
-      const largo = fuente.largo;
-      const total = Math.max(1, Math.floor(largo / speed));
-
-      const oI = new Float32Array(total);
-      const oD = new Float32Array(total);
-
-      if (voces.length > 0) {
-        const nv = voces.length;
-        const ps = new Float64Array(nv);
-        const vs = new Float64Array(nv);
-
-        let suma = 0;
-
-        for (let v = 0; v < nv; v++) {
-          ps[v] = Math.pow(2, voces[v].semitonos / 12) / speed;
-          vs[v] = voces[v].volumen;
-          suma += voces[v].volumen;
+        for (let i = 1, j = 0; i < n; i++) {
+          let bit = n >> 1;
+          for (; j & bit; bit >>= 1) j ^= bit;
+          j ^= bit;
+          if (i < j) {
+            let t = re[i];
+            re[i] = re[j];
+            re[j] = t;
+            t = im[i];
+            im[i] = im[j];
+            im[j] = t;
+          }
         }
 
-        const escala = (suma > 1 ? 1 / suma : 1) * general;
+        for (let len = 2; len <= n; len <<= 1) {
+          const ang = ((invertir ? 2 : -2) * Math.PI) / len;
+          const wr = Math.cos(ang);
+          const wi = Math.sin(ang);
+          const mitad = len >> 1;
 
-        if (nv === 1 && ps[0] === 1 && speed === 1) {
-          for (let j = 0; j < total; j++) {
-            let l = sI[j] * escala;
-            let r = sD[j] * escala;
+          for (let i = 0; i < n; i += len) {
+            let cr = 1;
+            let ci = 0;
 
-            if (l > 1) l = 1;
-            if (l < -1) l = -1;
-            if (r > 1) r = 1;
-            if (r < -1) r = -1;
+            for (let j = 0; j < mitad; j++) {
+              const ur = re[i + j];
+              const ui = im[i + j];
+              const xr = re[i + j + mitad];
+              const xi = im[i + j + mitad];
+              const vr = xr * cr - xi * ci;
+              const vi = xr * ci + xi * cr;
 
-            oI[j] = l;
-            oD[j] = r;
-          }
-        } else {
-          let bloque = 0;
+              re[i + j] = ur + vr;
+              im[i + j] = ui + vi;
+              re[i + j + mitad] = ur - vr;
+              im[i + j + mitad] = ui - vi;
 
-          for (let j = 0; j < total; j++) {
-            const k = j * speed;
-
-            while (k - bloque >= SALTO) bloque += SALTO;
-
-            const t = k - bloque;
-            const ti = t | 0;
-
-            let w1 = VENTANA[ti];
-            w1 += (VENTANA[ti + 1] - w1) * (t - ti);
-
-            const w2 = 1 - w1;
-
-            let l = 0;
-            let r = 0;
-
-            for (let v = 0; v < nv; v++) {
-              const p = ps[v];
-              const vol = vs[v];
-
-              const a = bloque + t * p;
-              const b = bloque - SALTO + (t + SALTO) * p;
-
-              l += (w1 * leer(sI, a) + w2 * leer(sI, b)) * vol;
-              r += (w1 * leer(sD, a) + w2 * leer(sD, b)) * vol;
+              const ncr = cr * wr - ci * wi;
+              ci = cr * wi + ci * wr;
+              cr = ncr;
             }
+          }
+        }
 
-            l *= escala;
-            r *= escala;
-
-            if (l > 1) l = 1;
-            if (l < -1) l = -1;
-            if (r > 1) r = 1;
-            if (r < -1) r = -1;
-
-            oI[j] = l;
-            oD[j] = r;
+        if (invertir) {
+          for (let i = 0; i < n; i++) {
+            re[i] /= n;
+            im[i] /= n;
           }
         }
       }
 
-      const wav = aWav(oI, oD, fuente.tasa);
-      const blob = new Blob([wav], { type: "audio/wav" });
+      function calcularEnvolvente() {
+        const N = 2048;
+        const re = new Float32Array(N);
+        const im = new Float32Array(N);
+        const suma = new Float32Array(N / 2 + 1);
+        const ventana = new Float32Array(N);
 
-      const sonando = !salida.paused && !salida.ended;
-      const proporcion =
-        salida.duration > 0 ? salida.currentTime / salida.duration : 0;
+        for (let i = 0; i < N; i++) {
+          ventana[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N);
+        }
 
-      if (urlSalida) URL.revokeObjectURL(urlSalida);
+        const largo = fuente.largo;
+        const paso = Math.max(N, Math.floor(largo / 200));
+        let cuenta = 0;
 
-      urlSalida = URL.createObjectURL(blob);
-      salida.src = urlSalida;
+        for (let inicio = 0; inicio + N <= largo && cuenta < 200; inicio += paso) {
+          for (let i = 0; i < N; i++) {
+            re[i] = fuente.izq[inicio + i] * ventana[i];
+            im[i] = 0;
+          }
 
-      descarga.href = urlSalida;
-      descarga.download = nombreArchivo + "-voces.wav";
-      descarga.hidden = false;
+          fft(re, im, false);
 
-      if (sonando) {
-        salida.addEventListener(
-          "loadedmetadata",
-          () => {
-            salida.currentTime = Math.min(
-              proporcion * salida.duration,
-              Math.max(0, salida.duration - 0.15)
-            );
-            salida.play().catch(() => {});
-          },
-          { once: true }
-        );
+          for (let k = 0; k <= N / 2; k++) {
+            suma[k] += Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+          }
+
+          cuenta++;
+        }
+
+        const log = new Float32Array(N / 2 + 1);
+        const inv = 1 / Math.max(1, cuenta);
+
+        for (let k = 0; k <= N / 2; k++) {
+          log[k] = Math.log(suma[k] * inv + 1e-9);
+        }
+
+        const suave = new Float32Array(N / 2 + 1);
+        const radio = 16;
+
+        for (let k = 0; k <= N / 2; k++) {
+          const a = Math.max(0, k - radio);
+          const b = Math.min(N / 2, k + radio);
+          let acc = 0;
+          for (let j = a; j <= b; j++) acc += log[j];
+          suave[k] = acc / (b - a + 1);
+        }
+
+        return { log: suave, hzPorBin: fuente.tasa / N, maxBin: N / 2 };
       }
 
-      estado.textContent =
-        voces.length === 0
-          ? "Ninguna voz activa: la copia queda en silencio."
-          : "Copia generada. Pulsa reproducir o descarga el WAV.";
-    }
+      function leerEnv(env, hz) {
+        const b = hz / env.hzPorBin;
+        if (!(b > 0)) return env.log[0];
+        if (b >= env.maxBin) return env.log[env.maxBin];
+        const i = b | 0;
+        const f = b - i;
+        return env.log[i] + (env.log[i + 1] - env.log[i]) * f;
+      }
 
-    function programarProceso(mensaje) {
-      if (!fuente) return;
+      function correccionDb(env, hz, r, fAmt) {
+        const g = (leerEnv(env, hz / fAmt) - leerEnv(env, hz / r)) * 8.6859;
+        if (g > 15) return 15;
+        if (g < -15) return -15;
+        return g;
+      }
 
-      estado.textContent = mensaje || "Procesando…";
-      clearTimeout(temporizador);
+      /* ---------- filtros ---------- */
 
-      temporizador = setTimeout(() => {
-        try {
-          prepararBase();
-          procesar();
-        } catch (error) {
-          console.error(error);
-          estado.textContent =
-            "No se pudo procesar el audio. Prueba con un archivo más corto.";
+      function biquadPico(tasa, f0, q, db) {
+        const A = Math.pow(10, db / 40);
+        const w = (2 * Math.PI * f0) / tasa;
+        const alpha = Math.sin(w) / (2 * q);
+        const cw = Math.cos(w);
+
+        const b0 = 1 + alpha * A;
+        const b1 = -2 * cw;
+        const b2 = 1 - alpha * A;
+        const a0 = 1 + alpha / A;
+        const a1 = -2 * cw;
+        const a2 = 1 - alpha / A;
+
+        return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+      }
+
+      function aplicarBiquad(datos, c) {
+        const b0 = c[0];
+        const b1 = c[1];
+        const b2 = c[2];
+        const a1 = c[3];
+        const a2 = c[4];
+
+        let x1 = 0;
+        let x2 = 0;
+        let y1 = 0;
+        let y2 = 0;
+
+        for (let i = 0; i < datos.length; i++) {
+          const x = datos[i];
+          const y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+          x2 = x1;
+          x1 = x;
+          y2 = y1;
+          y1 = y;
+          datos[i] = y;
         }
-      }, 60);
-    }
+      }
 
-    archivoInput.addEventListener("change", async () => {
-      const archivo = archivoInput.files[0];
-      if (!archivo) return;
+      function ecualizar(izq, der, r, fAmt, tasa, env) {
+        const limite = tasa * 0.45;
 
-      nombreArchivo = archivo.name.replace(/\.[^.]+$/, "") || "audio";
-      estado.textContent = "Leyendo el archivo…";
-      descarga.hidden = true;
+        for (let i = 0; i < ANCLAS.length; i++) {
+          const ancla = ANCLAS[i];
+          if (ancla.hz >= limite) continue;
 
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
+          const db = correccionDb(env, ancla.hz, r, fAmt);
+          if (Math.abs(db) < 0.35) continue;
 
-        if (!Ctx) {
-          estado.textContent = "Este navegador no admite el procesamiento de audio.";
+          const c = biquadPico(tasa, ancla.hz, ancla.q, db);
+          aplicarBiquad(izq, c);
+          aplicarBiquad(der, c);
+        }
+      }
+
+      /* ---------- desplazamiento de tono ---------- */
+
+      function desplazar(sI, sD, total, speed, ratio) {
+        const oI = new Float32Array(total);
+        const oD = new Float32Array(total);
+
+        if (Math.abs(ratio - 1) < 1e-6 && Math.abs(speed - 1) < 1e-6) {
+          const n = Math.min(total, sI.length);
+          oI.set(sI.subarray(0, n));
+          oD.set(sD.subarray(0, n));
+          return { izq: oI, der: oD };
+        }
+
+        const p = ratio / speed;
+        let bloque = 0;
+
+        for (let j = 0; j < total; j++) {
+          const k = j * speed;
+
+          while (k - bloque >= SALTO) bloque += SALTO;
+
+          const t = k - bloque;
+          const ti = t | 0;
+
+          let w1 = VENTANA[ti];
+          w1 += (VENTANA[ti + 1] - w1) * (t - ti);
+          const w2 = 1 - w1;
+
+          const a = bloque + t * p;
+          const b = bloque - SALTO + (t + SALTO) * p;
+
+          oI[j] = w1 * leer(sI, a) + w2 * leer(sI, b);
+          oD[j] = w1 * leer(sD, a) + w2 * leer(sD, b);
+        }
+
+        return { izq: oI, der: oD };
+      }
+
+      /* ---------- WAV ---------- */
+
+      function aWav(izq, der, tasa) {
+        const n = izq.length;
+        const buffer = new ArrayBuffer(44 + n * 4);
+        const vista = new DataView(buffer);
+
+        const texto = (pos, txt) => {
+          for (let i = 0; i < txt.length; i++) {
+            vista.setUint8(pos + i, txt.charCodeAt(i));
+          }
+        };
+
+        texto(0, "RIFF");
+        vista.setUint32(4, 36 + n * 4, true);
+        texto(8, "WAVE");
+        texto(12, "fmt ");
+        vista.setUint32(16, 16, true);
+        vista.setUint16(20, 1, true);
+        vista.setUint16(22, 2, true);
+        vista.setUint32(24, tasa, true);
+        vista.setUint32(28, tasa * 4, true);
+        vista.setUint16(32, 4, true);
+        vista.setUint16(34, 16, true);
+        texto(36, "data");
+        vista.setUint32(40, n * 4, true);
+
+        let p = 44;
+
+        for (let i = 0; i < n; i++) {
+          let l = izq[i] * 32767;
+          let r = der[i] * 32767;
+
+          if (l > 32767) l = 32767;
+          if (l < -32768) l = -32768;
+          if (r > 32767) r = 32767;
+          if (r < -32768) r = -32768;
+
+          vista.setInt16(p, l, true);
+          p += 2;
+          vista.setInt16(p, r, true);
+          p += 2;
+        }
+
+        return buffer;
+      }
+
+      /* ---------- fuente y modos ---------- */
+
+      function detectarMono(izq, der) {
+        if (izq === der) return true;
+        const n = Math.min(izq.length, 200000);
+        let distintos = 0;
+        let total = 0;
+
+        for (let i = 0; i < n; i += 13) {
+          total++;
+          if (Math.abs(izq[i] - der[i]) > 1e-4) distintos++;
+        }
+
+        return total === 0 || distintos / total < 0.02;
+      }
+
+      function prepararBase() {
+        if (!fuente) return;
+
+        const { izq, der, largo } = fuente;
+
+        if (modo === "normal") {
+          base = { izq, der };
           return;
         }
 
-        if (!decodificador) decodificador = new Ctx();
+        const bI = new Float32Array(largo);
+        const bD = new Float32Array(largo);
 
-        const datos = await archivo.arrayBuffer();
-        const buffer = await decodificador.decodeAudioData(datos);
-
-        const izq = buffer.getChannelData(0);
-        const der =
-          buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : izq;
-
-        fuente = { izq, der, largo: buffer.length, tasa: buffer.sampleRate };
-        esMonoElArchivo = detectarMono(izq, der);
-
-        if (urlOriginal) URL.revokeObjectURL(urlOriginal);
-
-        urlOriginal = URL.createObjectURL(archivo);
-        original.src = urlOriginal;
-
-        controles.hidden = false;
-
-        document.querySelector("#modoVoz").disabled = esMonoElArchivo;
-        document.querySelector("#modoKaraoke").disabled = esMonoElArchivo;
-
-        if (esMonoElArchivo && (modo === "voz" || modo === "karaoke")) {
-          aplicarModo("normal");
+        if (modo === "voz") {
+          for (let i = 0; i < largo; i++) {
+            const m = (izq[i] + der[i]) * 0.5;
+            bI[i] = m;
+            bD[i] = m;
+          }
+          base = { izq: bI, der: bD };
+          return;
         }
 
-        avisoPistas.classList.toggle("alerta", esMonoElArchivo);
-        avisoPistas.textContent = esMonoElArchivo
-          ? "Este archivo tiene los dos canales idénticos (mono), así que no hay centro y lados que separar. Con un archivo estéreo sí funciona. Mientras tanto puedes usar «Reducir graves»."
-          : "Original: todo. Quitar instrumentos: deja el centro (la voz). Quitar voz: cancela el centro y queda la base.";
+        if (modo === "karaoke") {
+          for (let i = 0; i < largo; i++) {
+            const d = (izq[i] - der[i]) * 0.5;
+            bI[i] = d;
+            bD[i] = d;
+          }
+          base = { izq: bI, der: bD };
+          return;
+        }
 
-        mostrarValores();
-        programarProceso("Preparando la copia…");
-      } catch (error) {
-        console.error(error);
-        estado.textContent =
-          "No se pudo leer el archivo. Prueba con MP3, WAV o M4A.";
+        const a = 0.9874;
+        let xI = 0;
+        let yI = 0;
+        let xD = 0;
+        let yD = 0;
+
+        for (let i = 0; i < largo; i++) {
+          const nI = izq[i];
+          const nD = der[i];
+          yI = a * (yI + nI - xI);
+          yD = a * (yD + nD - xD);
+          xI = nI;
+          xD = nD;
+          bI[i] = yI;
+          bD[i] = yD;
+        }
+
+        base = { izq: bI, der: bD };
       }
-    });
 
-    function aplicarModo(nuevo) {
-      modo = nuevo;
+      /* ---------- interfaz de voces ---------- */
 
-      const botones = {
-        normal: document.querySelector("#modoNormal"),
-        voz: document.querySelector("#modoVoz"),
-        karaoke: document.querySelector("#modoKaraoke"),
-        filtro: document.querySelector("#modoFiltro")
+      function leerVoces() {
+        return Array.from(document.querySelectorAll(".voz")).map((nodo) => ({
+          indice: Number(nodo.dataset.indice),
+          activa: nodo.querySelector(".voz-activa").checked,
+          semitonos: Number(nodo.querySelector(".voz-tono").value),
+          exponente: Number(nodo.querySelector(".voz-timbre").value),
+          volumen: Number(nodo.querySelector(".voz-volumen").value) / 100
+        }));
+      }
+
+      function mostrarValores() {
+        document.querySelectorAll(".voz").forEach((nodo) => {
+          const st = nodo.querySelector(".voz-tono").value;
+          nodo.querySelector(".salida-tono").textContent = st;
+          nodo.querySelector(".intervalo").textContent = NOMBRES[st] || "Intervalo";
+          nodo.querySelector(".salida-vol").textContent =
+            nodo.querySelector(".voz-volumen").value;
+          nodo.classList.toggle(
+            "apagada",
+            !nodo.querySelector(".voz-activa").checked
+          );
+        });
+
+        document.querySelector("#valorVelocidad").textContent =
+          Number(velocidad.value).toFixed(2);
+        document.querySelector("#valorVolumen").textContent = volGeneral.value;
+      }
+
+      /* ---------- procesado ---------- */
+
+      function procesar() {
+        if (!fuente || !base.izq) return;
+
+        const speed = Number(velocidad.value);
+        const general = Number(volGeneral.value) / 100;
+        const voces = leerVoces().filter((v) => v.activa && v.volumen > 0);
+        const total = Math.max(1, Math.floor(fuente.largo / speed));
+
+        const acumI = new Float32Array(total);
+        const acumD = new Float32Array(total);
+
+        if (voces.length > 0) {
+          let suma = 0;
+          for (let i = 0; i < voces.length; i++) suma += voces[i].volumen;
+
+          const escala = (suma > 1 ? 1 / suma : 1) * general;
+
+          if (!envolvente) envolvente = calcularEnvolvente();
+
+          for (let v = 0; v < voces.length; v++) {
+            const voz = voces[v];
+            const r = Math.pow(2, voz.semitonos / 12);
+            const fAmt = Math.pow(r, voz.exponente);
+            const capa = desplazar(base.izq, base.der, total, speed, r);
+
+            if (Math.abs(r - 1) > 0.002) {
+              ecualizar(capa.izq, capa.der, r, fAmt, fuente.tasa, envolvente);
+            }
+
+            const pan = voz.indice === 0 ? 0 : voz.indice === 1 ? -0.25 : 0.25;
+            const ang = ((pan + 1) * Math.PI) / 4;
+            const gL = escala * voz.volumen * Math.cos(ang) * Math.SQRT2;
+            const gR = escala * voz.volumen * Math.sin(ang) * Math.SQRT2;
+
+            for (let j = 0; j < total; j++) {
+              acumI[j] += capa.izq[j] * gL;
+              acumD[j] += capa.der[j] * gR;
+            }
+          }
+        }
+
+        const wav = aWav(acumI, acumD, fuente.tasa);
+        const blob = new Blob([wav], { type: "audio/wav" });
+
+        const sonando = !salida.paused && !salida.ended;
+        const proporcion =
+          salida.duration > 0 ? salida.currentTime / salida.duration : 0;
+
+        if (urlSalida) URL.revokeObjectURL(urlSalida);
+
+        urlSalida = URL.createObjectURL(blob);
+        salida.src = urlSalida;
+
+        descarga.href = urlSalida;
+        descarga.download = nombreArchivo + "-armonias.wav";
+        descarga.hidden = false;
+
+        if (sonando) {
+          salida.addEventListener(
+            "loadedmetadata",
+            () => {
+              salida.currentTime = Math.min(
+                proporcion * salida.duration,
+                Math.max(0, salida.duration - 0.15)
+              );
+              salida.play().catch(() => {});
+            },
+            { once: true }
+          );
+        }
+
+        estado.textContent =
+          voces.length === 0
+            ? "Ninguna voz activa: la copia queda en silencio."
+            : "Copia lista. Pulsa reproducir o descarga el WAV.";
+      }
+
+      function programarProceso(mensaje) {
+        if (!fuente) return;
+
+        estado.textContent = mensaje || "Procesando…";
+        clearTimeout(temporizador);
+
+        temporizador = setTimeout(() => {
+          try {
+            prepararBase();
+            procesar();
+          } catch (error) {
+            console.error(error);
+            estado.textContent =
+              "No se pudo procesar el audio. Prueba con un archivo más corto.";
+          }
+        }, 70);
+      }
+
+      /* ---------- carga de archivo ---------- */
+
+      archivoInput.addEventListener("change", async () => {
+        const archivo = archivoInput.files[0];
+        if (!archivo) return;
+
+        nombreArchivo = archivo.name.replace(/\.[^.]+$/, "") || "audio";
+        estado.textContent = "Leyendo el archivo…";
+        descarga.hidden = true;
+        envolvente = null;
+
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+
+          if (!Ctx) {
+            estado.textContent = "Este navegador no admite el procesamiento de audio.";
+            return;
+          }
+
+          if (!decodificador) decodificador = new Ctx();
+
+          const datos = await archivo.arrayBuffer();
+          const buffer = await decodificador.decodeAudioData(datos);
+
+          const izq = buffer.getChannelData(0);
+          const der =
+            buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : izq;
+
+          fuente = { izq, der, largo: buffer.length, tasa: buffer.sampleRate };
+
+          const esMono = detectarMono(izq, der);
+
+          if (urlOriginal) URL.revokeObjectURL(urlOriginal);
+
+          urlOriginal = URL.createObjectURL(archivo);
+          original.src = urlOriginal;
+
+          controles.hidden = false;
+
+          document.querySelector("#modoVoz").disabled = esMono;
+          document.querySelector("#modoKaraoke").disabled = esMono;
+
+          if (esMono && (modo === "voz" || modo === "karaoke")) {
+            aplicarModo("normal");
+          }
+
+          avisoPistas.classList.toggle("alerta", esMono);
+          avisoPistas.textContent = esMono
+            ? "Este archivo tiene los dos canales idénticos (mono), así que no hay centro y lados que separar. Con estéreo sí funciona."
+            : "Original: todo. Quitar instrumentos: deja el centro (la voz). Quitar voz: cancela el centro y queda la base.";
+
+          mostrarValores();
+          programarProceso("Preparando las armonías…");
+        } catch (error) {
+          console.error(error);
+          estado.textContent =
+            "No se pudo leer el archivo. Prueba con MP3, WAV o M4A.";
+        }
+      });
+
+      /* ---------- modos ---------- */
+
+      function aplicarModo(nuevo) {
+        modo = nuevo;
+
+        const botones = {
+          normal: document.querySelector("#modoNormal"),
+          voz: document.querySelector("#modoVoz"),
+          karaoke: document.querySelector("#modoKaraoke"),
+          filtro: document.querySelector("#modoFiltro")
+        };
+
+        Object.keys(botones).forEach((clave) => {
+          botones[clave].classList.toggle("activo", clave === nuevo);
+        });
+
+        programarProceso("Aplicando el modo…");
+      }
+
+      document.querySelector("#modoNormal").addEventListener("click", () => aplicarModo("normal"));
+      document.querySelector("#modoVoz").addEventListener("click", () => aplicarModo("voz"));
+      document.querySelector("#modoKaraoke").addEventListener("click", () => aplicarModo("karaoke"));
+      document.querySelector("#modoFiltro").addEventListener("click", () => aplicarModo("filtro"));
+
+      /* ---------- recetas ---------- */
+
+      const RECETAS = {
+        trio: [
+          { activa: true, st: 0, timbre: 0.25, vol: 100 },
+          { activa: true, st: 4, timbre: 0.25, vol: 48 },
+          { activa: true, st: 7, timbre: 0.25, vol: 34 }
+        ],
+        mixto: [
+          { activa: true, st: 0, timbre: 0.25, vol: 100 },
+          { activa: true, st: 5, timbre: 0.6, vol: 46 },
+          { activa: true, st: -5, timbre: 0.45, vol: 38 }
+        ],
+        octavas: [
+          { activa: true, st: 0, timbre: 0.25, vol: 100 },
+          { activa: true, st: 12, timbre: 0.45, vol: 40 },
+          { activa: true, st: -12, timbre: 0.45, vol: 34 }
+        ],
+        solo: [
+          { activa: true, st: 0, timbre: 0.25, vol: 100 },
+          { activa: false, st: 4, timbre: 0.25, vol: 48 },
+          { activa: false, st: 7, timbre: 0.25, vol: 34 }
+        ]
       };
 
-      Object.keys(botones).forEach((clave) => {
-        botones[clave].classList.toggle("activo", clave === nuevo);
+      function aplicarReceta(lista) {
+        document.querySelectorAll(".voz").forEach((nodo, i) => {
+          const datos = lista[i];
+          if (!datos) return;
+
+          nodo.querySelector(".voz-activa").checked = datos.activa;
+          nodo.querySelector(".voz-tono").value = datos.st;
+          nodo.querySelector(".voz-timbre").value = String(datos.timbre);
+          nodo.querySelector(".voz-volumen").value = datos.vol;
+        });
+
+        mostrarValores();
+        programarProceso("Aplicando la receta…");
+      }
+
+      document.querySelector("#recetaTrio").addEventListener("click", () => aplicarReceta(RECETAS.trio));
+      document.querySelector("#recetaMixto").addEventListener("click", () => aplicarReceta(RECETAS.mixto));
+      document.querySelector("#recetaOctavas").addEventListener("click", () => aplicarReceta(RECETAS.octavas));
+      document.querySelector("#recetaSolo").addEventListener("click", () => aplicarReceta(RECETAS.solo));
+
+      /* ---------- reproducción ---------- */
+
+      botonReproducir.addEventListener("click", async () => {
+        if (!fuente) {
+          estado.textContent = "Selecciona primero un archivo de audio.";
+          return;
+        }
+
+        if (!salida.src) {
+          estado.textContent = "Espera un momento y vuelve a pulsar reproducir.";
+          programarProceso("Preparando las armonías…");
+          return;
+        }
+
+        try {
+          await salida.play();
+          estado.textContent = "Reproduciendo las armonías.";
+        } catch (error) {
+          console.error(error);
+          estado.textContent = "No se pudo reproducir. Pulsa play en «Audio procesado».";
+        }
       });
 
-      programarProceso("Aplicando el modo…");
-    }
+      botonDetener.addEventListener("click", () => {
+        salida.pause();
+        salida.currentTime = 0;
+        original.pause();
+        original.currentTime = 0;
+        estado.textContent = "Reproducción detenida.";
+      });
 
-    document.querySelector("#modoNormal").addEventListener("click", () => {
-      aplicarModo("normal");
-    });
+      salida.addEventListener("play", () => original.pause());
 
-    document.querySelector("#modoVoz").addEventListener("click", () => {
-      aplicarModo("voz");
-    });
+      /* ---------- eventos de los controles ---------- */
 
-    document.querySelector("#modoKaraoke").addEventListener("click", () => {
-      aplicarModo("karaoke");
-    });
+      velocidad.addEventListener("input", () => {
+        mostrarValores();
+        programarProceso("Ajustando la velocidad…");
+      });
 
-    document.querySelector("#modoFiltro").addEventListener("click", () => {
-      aplicarModo("filtro");
-    });
+      volGeneral.addEventListener("input", () => {
+        mostrarValores();
+        programarProceso("Ajustando el volumen…");
+      });
 
-    botonReproducir.addEventListener("click", async () => {
-      if (!fuente) {
-        estado.textContent = "Selecciona primero un archivo de audio.";
-        return;
-      }
+      document.querySelectorAll(".voz").forEach((nodo) => {
+        nodo.querySelector(".voz-activa").addEventListener("change", () => {
+          mostrarValores();
+          programarProceso("Actualizando las voces…");
+        });
 
-      if (!salida.src) {
-        programarProceso("Preparando la copia…");
-        estado.textContent = "Espera un momento y vuelve a pulsar reproducir.";
-        return;
-      }
+        nodo.querySelector(".voz-tono").addEventListener("input", () => {
+          mostrarValores();
+          programarProceso("Cambiando el intervalo…");
+        });
 
-      try {
-        await salida.play();
-        estado.textContent = "Reproduciendo la copia con las voces activas.";
-      } catch (error) {
-        console.error(error);
-        estado.textContent = "No se pudo reproducir. Pulsa play en «Audio procesado».";
-      }
-    });
+        nodo.querySelector(".voz-timbre").addEventListener("change", () => {
+          programarProceso("Ajustando el timbre…");
+        });
 
-    botonDetener.addEventListener("click", () => {
-      salida.pause();
-      salida.currentTime = 0;
-      original.pause();
-      original.currentTime = 0;
-      estado.textContent = "Reproducción detenida.";
-    });
+        nodo.querySelector(".voz-volumen").addEventListener("input", () => {
+          mostrarValores();
+          programarProceso("Cambiando el volumen…");
+        });
+      });
 
-    velocidad.addEventListener("input", () => {
       mostrarValores();
-      programarProceso("Ajustando la velocidad…");
-    });
-
-    volGeneral.addEventListener("input", () => {
-      mostrarValores();
-      programarProceso("Ajustando el volumen…");
-    });
-
-    document.querySelectorAll(".voz").forEach((nodo) => {
-      nodo.querySelector(".voz-activa").addEventListener("change", () => {
-        mostrarValores();
-        programarProceso("Actualizando las voces…");
-      });
-
-      nodo.querySelector(".voz-tono").addEventListener("input", () => {
-        mostrarValores();
-        programarProceso("Cambiando el tono…");
-      });
-
-      nodo.querySelector(".voz-volumen").addEventListener("input", () => {
-        mostrarValores();
-        programarProceso("Cambiando el volumen…");
-      });
-    });
-
-    salida.addEventListener("play", () => original.pause());
-
-    mostrarValores();
+    })();
   </script>
 </body>
 </html>
