@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Duplicador de voz</title>
+  <title>Coros · armonías sobre tu audio</title>
 
   <style>
     * { box-sizing: border-box; }
@@ -19,7 +19,7 @@
     body { margin: 0; min-height: 100vh; padding: 20px; }
 
     .panel {
-      width: min(100%, 1040px);
+      width: min(100%, 1060px);
       margin: 0 auto;
       padding: 26px;
       background: #fff;
@@ -27,8 +27,8 @@
       box-shadow: 0 8px 32px #17203318;
     }
 
-    h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 4vw, 2rem); }
-    h2 { margin: 0 0 14px; font-size: 1.05rem; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.45rem, 4vw, 1.95rem); }
+    h2 { margin: 0 0 12px; font-size: 1.03rem; }
     p { line-height: 1.55; }
 
     .intro, .nota, #estado, .ayuda { color: #526079; }
@@ -62,30 +62,41 @@
     }
 
     .ancho { grid-column: 1 / -1; }
-
     audio { display: block; width: 100%; }
 
-    .control { margin-top: 14px; }
+    .datos {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .datos > div {
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .datos span { display: block; font-size: 0.76rem; color: #64748b; }
+    .datos strong { display: block; margin-top: 3px; font-size: 1rem; }
+
+    .control { margin-top: 13px; }
 
     .control label {
       display: flex;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       font-weight: 700;
-      font-size: 0.93rem;
+      font-size: 0.9rem;
     }
 
-    input[type="range"] {
-      display: block;
-      width: 100%;
-      accent-color: #3457d5;
-    }
+    input[type="range"] { display: block; width: 100%; accent-color: #3457d5; }
 
     select {
       display: block;
       width: 100%;
-      margin-top: 6px;
       padding: 9px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -95,29 +106,13 @@
       font-family: inherit;
     }
 
-    .ayuda { margin: 7px 0 0; font-size: 0.86rem; }
+    .ayuda { margin: 8px 0 0; font-size: 0.85rem; }
 
-    .recetas {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .recetas button {
-      min-height: 38px;
-      padding: 8px 13px;
-      border-color: #cbd5e1;
-      background: #fff;
-      color: #172033;
-      font-size: 13.5px;
-    }
-
-    .recetas button:hover { background: #eef2ff; border-color: #3457d5; }
+    .recetas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 
     .voces {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
@@ -125,7 +120,7 @@
       min-width: 0;
       padding: 14px;
       border: 1px solid #dbe3ee;
-      border-top: 4px solid #3457d5;
+      border-top: 4px solid #0f9d76;
       border-radius: 12px;
       background: #fff;
       transition: opacity 0.15s;
@@ -139,7 +134,6 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      margin-bottom: 4px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -151,19 +145,7 @@
       cursor: pointer;
     }
 
-    .intervalo {
-      margin: 6px 0 0;
-      color: #3457d5;
-      font-size: 0.86rem;
-      font-weight: 700;
-    }
-
-    .botones {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-    }
+    .botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 
     button, .boton-descarga {
       display: inline-flex;
@@ -188,6 +170,7 @@
       border-color: #cbd5e1;
       background: #fff;
       color: #172033;
+      font-size: 14px;
     }
 
     button.secundario:hover { background: #f1f5f9; }
@@ -200,21 +183,17 @@
 
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    #estado {
-      min-height: 24px;
-      margin: 14px 0 0;
-      overflow-wrap: anywhere;
-    }
+    #estado { min-height: 24px; margin: 14px 0 0; overflow-wrap: anywhere; }
 
     #avisoPistas { margin: 12px 0 0; }
     #avisoPistas.alerta { color: #a63a1c; font-weight: 700; }
 
-    .nota { margin: 20px 0 0; font-size: 0.87rem; }
+    .nota { margin: 20px 0 0; font-size: 0.86rem; }
 
-    @media (max-width: 800px) {
+    @media (max-width: 820px) {
       body { padding: 10px; }
       .panel { padding: 16px; border-radius: 14px; }
-      .rejilla, .voces { grid-template-columns: 1fr; }
+      .rejilla, .voces, .datos { grid-template-columns: 1fr; }
       .ancho { grid-column: auto; }
       .tarjeta { padding: 15px; }
       .botones > * { flex: 1 1 100%; }
@@ -225,10 +204,11 @@
 
 <body>
   <main class="panel">
-    <h1>Duplicador de voz</h1>
+    <h1>Coros sobre tu audio</h1>
     <p class="intro">
-      Armonías reales: la voz principal manda y la 2ª y 3ª la acompañan. Ahora el tono conserva el
-      cuerpo de la garganta, así que ninguna suena a demonio ni a ardilla.
+      Se analiza la melodía y la tonalidad de la canción. La 2ª y la 3ª voz se calculan dentro de
+      esa escala y las canta un <strong>coro con otra garganta</strong>: otro tracto vocal, aire,
+      vibrato y desdoblamiento. Cantan solo en las notas que tú decidas.
     </p>
 
     <label class="selector" for="archivo">
@@ -250,131 +230,146 @@
         </section>
 
         <section class="tarjeta ancho">
-          <h2>Armonías</h2>
+          <h2>Análisis del audio</h2>
+
+          <div class="datos">
+            <div><span>Tonalidad detectada</span><strong id="datoTonalidad">—</strong></div>
+            <div><span>Con tono reconocible</span><strong id="datoVoz">—</strong></div>
+            <div><span>Notas con coro</span><strong id="datoNotas">—</strong></div>
+          </div>
+
+          <div class="control">
+            <label for="minNota">
+              <span>El coro canta en notas de al menos</span>
+              <span><output id="valorMinNota">0.35</output> s</span>
+            </label>
+            <input id="minNota" type="range" min="0.08" max="1.5" step="0.01" value="0.35">
+            <p class="ayuda">
+              Con 0.08 s canta casi todo. Súbelo para que solo responda en notas largas, que es
+              donde un coro suena natural.
+            </p>
+          </div>
+        </section>
+
+        <section class="tarjeta ancho">
+          <h2>Coros</h2>
 
           <div class="recetas">
-            <button class="secundario" id="recetaTrio" type="button">Trío clásico (3ª + 5ª)</button>
-            <button class="secundario" id="recetaMixto" type="button">Dúo mixto (fem. + masc.)</button>
-            <button class="secundario" id="recetaOctavas" type="button">Octavas</button>
-            <button class="secundario" id="recetaSolo" type="button">Solo voz principal</button>
+            <button class="secundario" id="recetaTrio" type="button">Trío (3ª + 5ª)</button>
+            <button class="secundario" id="recetaMixto" type="button">Dúo mixto fem./masc.</button>
+            <button class="secundario" id="recetaBajo" type="button">Contrapunto (3ª abajo)</button>
+            <button class="secundario" id="recetaGospel" type="button">Gospel (5ª + octava)</button>
           </div>
 
           <div class="voces">
-            <div class="voz" data-indice="0">
+            <div class="voz" data-indice="1">
               <label class="voz-cabecera">
                 <input class="voz-activa" type="checkbox" checked>
-                <span>Voz 1 · principal</span>
+                <span>2ª voz</span>
               </label>
 
               <div class="control">
-                <label for="tono0">
-                  <span>Intervalo</span>
-                  <span><output class="salida-tono">0</output> st</span>
-                </label>
-                <input id="tono0" class="voz-tono" type="range" min="-12" max="12" step="1" value="0">
-                <p class="intervalo">Unísono</p>
-              </div>
-
-              <div class="control">
-                <label for="timbre0"><span>Timbre</span></label>
-                <select id="timbre0" class="voz-timbre">
-                  <option value="0.25" selected>Natural (misma persona)</option>
-                  <option value="0.6">Femenino</option>
-                  <option value="0.45">Masculino</option>
-                  <option value="0">Neutro (formantes fijos)</option>
-                  <option value="1">Sin corregir (extremo)</option>
+                <label for="grado1"><span>Intervalo</span></label>
+                <select id="grado1" class="voz-grado">
+                  <option value="-7">Octava abajo</option>
+                  <option value="-5">6ª abajo</option>
+                  <option value="-4">5ª abajo</option>
+                  <option value="-3">4ª abajo</option>
+                  <option value="-2">3ª abajo (contrapunto)</option>
+                  <option value="-1">2ª abajo</option>
+                  <option value="0">Unísono</option>
+                  <option value="1">2ª arriba</option>
+                  <option value="2" selected>3ª arriba</option>
+                  <option value="3">4ª arriba</option>
+                  <option value="4">5ª arriba</option>
+                  <option value="5">6ª arriba</option>
+                  <option value="7">Octava arriba</option>
                 </select>
               </div>
 
               <div class="control">
-                <label for="vol0">
-                  <span>Volumen</span>
-                  <span><output class="salida-vol">100</output>%</span>
-                </label>
-                <input id="vol0" class="voz-volumen" type="range" min="0" max="100" step="1" value="100">
-              </div>
-            </div>
-
-            <div class="voz" data-indice="1">
-              <label class="voz-cabecera">
-                <input class="voz-activa" type="checkbox" checked>
-                <span>Voz 2</span>
-              </label>
-
-              <div class="control">
-                <label for="tono1">
-                  <span>Intervalo</span>
-                  <span><output class="salida-tono">4</output> st</span>
-                </label>
-                <input id="tono1" class="voz-tono" type="range" min="-12" max="12" step="1" value="4">
-                <p class="intervalo">3ª mayor arriba</p>
-              </div>
-
-              <div class="control">
-                <label for="timbre1"><span>Timbre</span></label>
+                <label for="timbre1"><span>Voz del coro</span></label>
                 <select id="timbre1" class="voz-timbre">
-                  <option value="0.25" selected>Natural (misma persona)</option>
-                  <option value="0.6">Femenino</option>
-                  <option value="0.45">Masculino</option>
-                  <option value="0">Neutro (formantes fijos)</option>
-                  <option value="1">Sin corregir (extremo)</option>
+                  <option value="natural">Natural (misma persona)</option>
+                  <option value="fem" selected>Coro femenino</option>
+                  <option value="masc">Coro masculino</option>
+                  <option value="aire">Coro aireado</option>
+                  <option value="doble">Doblez de cantante</option>
                 </select>
               </div>
 
               <div class="control">
                 <label for="vol1">
                   <span>Volumen</span>
-                  <span><output class="salida-vol">48</output>%</span>
+                  <span><output class="salida-vol">45</output>%</span>
                 </label>
-                <input id="vol1" class="voz-volumen" type="range" min="0" max="100" step="1" value="48">
+                <input id="vol1" class="voz-volumen" type="range" min="0" max="100" step="1" value="45">
               </div>
             </div>
 
             <div class="voz" data-indice="2">
               <label class="voz-cabecera">
                 <input class="voz-activa" type="checkbox" checked>
-                <span>Voz 3</span>
+                <span>3ª voz</span>
               </label>
 
               <div class="control">
-                <label for="tono2">
-                  <span>Intervalo</span>
-                  <span><output class="salida-tono">7</output> st</span>
-                </label>
-                <input id="tono2" class="voz-tono" type="range" min="-12" max="12" step="1" value="7">
-                <p class="intervalo">5ª justa arriba</p>
+                <label for="grado2"><span>Intervalo</span></label>
+                <select id="grado2" class="voz-grado">
+                  <option value="-7">Octava abajo</option>
+                  <option value="-5">6ª abajo</option>
+                  <option value="-4">5ª abajo</option>
+                  <option value="-3">4ª abajo</option>
+                  <option value="-2">3ª abajo (contrapunto)</option>
+                  <option value="-1">2ª abajo</option>
+                  <option value="0">Unísono</option>
+                  <option value="1">2ª arriba</option>
+                  <option value="2">3ª arriba</option>
+                  <option value="3">4ª arriba</option>
+                  <option value="4" selected>5ª arriba</option>
+                  <option value="5">6ª arriba</option>
+                  <option value="7">Octava arriba</option>
+                </select>
               </div>
 
               <div class="control">
-                <label for="timbre2"><span>Timbre</span></label>
+                <label for="timbre2"><span>Voz del coro</span></label>
                 <select id="timbre2" class="voz-timbre">
-                  <option value="0.25" selected>Natural (misma persona)</option>
-                  <option value="0.6">Femenino</option>
-                  <option value="0.45">Masculino</option>
-                  <option value="0">Neutro (formantes fijos)</option>
-                  <option value="1">Sin corregir (extremo)</option>
+                  <option value="natural">Natural (misma persona)</option>
+                  <option value="fem">Coro femenino</option>
+                  <option value="masc" selected>Coro masculino</option>
+                  <option value="aire">Coro aireado</option>
+                  <option value="doble">Doblez de cantante</option>
                 </select>
               </div>
 
               <div class="control">
                 <label for="vol2">
                   <span>Volumen</span>
-                  <span><output class="salida-vol">34</output>%</span>
+                  <span><output class="salida-vol">32</output>%</span>
                 </label>
-                <input id="vol2" class="voz-volumen" type="range" min="0" max="100" step="1" value="34">
+                <input id="vol2" class="voz-volumen" type="range" min="0" max="100" step="1" value="32">
               </div>
             </div>
           </div>
 
           <p class="ayuda">
-            Timbre <strong>Femenino</strong> con +4 a +7 semitonos da voz de mujer.
-            Timbre <strong>Masculino</strong> con −4 a −7 da voz grave de hombre.
-            <strong>Natural</strong> es la armonía de la misma persona, la que no llama la atención.
+            Los intervalos son <strong>diatónicos</strong>: 3ª arriba significa 3ª mayor en modo mayor
+            y 3ª menor en modo menor, siempre dentro de la tonalidad detectada. Nada queda fuera de tono.
           </p>
         </section>
 
         <section class="tarjeta">
-          <h2>Ajustes generales</h2>
+          <h2>Voz principal y ajustes</h2>
+
+          <div class="control">
+            <label for="vol0">
+              <span>Voz principal</span>
+              <span><output class="salida-vol">100</output>%</span>
+            </label>
+            <input id="vol0" class="voz-volumen" type="range" min="0" max="100" step="1" value="100">
+            <p class="ayuda">Bájala a 0 para escuchar solo el coro.</p>
+          </div>
 
           <div class="control">
             <label for="velocidad">
@@ -394,18 +389,19 @@
         </section>
 
         <section class="tarjeta">
-          <h2>Pistas y muteo</h2>
+          <h2>Fuente de la armonía</h2>
           <p class="ayuda">
-            Separa la voz (centro) de lo demás (los lados) para quedarte con una parte.
+            De dónde sale la señal que se armoniza. «Centro (voz)» deja la voz al frente y quita
+            gran parte del estéreo.
           </p>
 
           <div class="botones">
-            <button class="secundario activo" id="modoNormal" type="button">Original</button>
-            <button class="secundario" id="modoVoz" type="button">Quitar instrumentos</button>
-            <button class="secundario" id="modoKaraoke" type="button">Quitar voz</button>
+            <button class="secundario activo" id="modoNormal" type="button">Mezcla completa</button>
+            <button class="secundario" id="modoVoz" type="button">Centro (voz)</button>
           </div>
 
           <div class="botones">
+            <button class="secundario" id="modoKaraoke" type="button">Quitar voz</button>
             <button class="secundario" id="modoFiltro" type="button">Reducir graves</button>
           </div>
 
@@ -415,7 +411,7 @@
         <section class="tarjeta ancho">
           <h2>Acciones</h2>
           <div class="botones">
-            <button id="reproducir" type="button">Reproducir armonías</button>
+            <button id="reproducir" type="button">Reproducir coros</button>
             <button class="secundario" id="detener" type="button">Detener</button>
             <a id="descargar" class="boton-descarga" hidden>Descargar WAV</a>
           </div>
@@ -426,7 +422,8 @@
     </section>
 
     <p class="nota">
-      Todo se procesa en tu navegador. Cada cambio regenera la copia y el enlace de descarga.
+      Todo se procesa en tu navegador, sin subir nada. Los coros se sintetizan a partir de tu propia
+      grabación: cambian de garganta, aire y vibrato, pero no son la voz de otra persona real.
     </p>
   </main>
 
@@ -434,19 +431,29 @@
     (function () {
       "use strict";
 
-      const archivoInput = document.querySelector("#archivo");
-      const controles = document.querySelector("#controles");
-      const original = document.querySelector("#original");
-      const salida = document.querySelector("#salida");
-      const estado = document.querySelector("#estado");
-      const avisoPistas = document.querySelector("#avisoPistas");
-      const descarga = document.querySelector("#descargar");
-      const velocidad = document.querySelector("#velocidad");
-      const volGeneral = document.querySelector("#volumen");
-      const botonReproducir = document.querySelector("#reproducir");
-      const botonDetener = document.querySelector("#detener");
+      const $ = (s) => document.querySelector(s);
+
+      const el = {
+        archivo: $("#archivo"),
+        controles: $("#controles"),
+        original: $("#original"),
+        salida: $("#salida"),
+        estado: $("#estado"),
+        avisoPistas: $("#avisoPistas"),
+        descarga: $("#descargar"),
+        velocidad: $("#velocidad"),
+        volGeneral: $("#volumen"),
+        minNota: $("#minNota"),
+        valorMinNota: $("#valorMinNota"),
+        reproducir: $("#reproducir"),
+        detener: $("#detener"),
+        datoTonalidad: $("#datoTonalidad"),
+        datoVoz: $("#datoVoz"),
+        datoNotas: $("#datoNotas")
+      };
 
       const SALTO = 512;
+      const TASA_ANALISIS = 11025;
 
       const VENTANA = new Float32Array(1026);
       for (let i = 0; i <= 1024; i++) {
@@ -454,63 +461,43 @@
         VENTANA[i] = s * s;
       }
 
+      const MAYOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+      const MENOR = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+      const ESCALAS = { mayor: [0, 2, 4, 5, 7, 9, 11], menor: [0, 2, 3, 5, 7, 8, 10] };
+      const NOMBRES_NOTA = ["Do", "Do♯", "Re", "Re♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"];
+
       const ANCLAS = [
-        { hz: 250, q: 1.0 },
-        { hz: 700, q: 1.1 },
-        { hz: 2000, q: 1.1 },
-        { hz: 5000, q: 1.0 }
+        { hz: 320, q: 1.1 },
+        { hz: 820, q: 1.2 },
+        { hz: 1800, q: 1.2 },
+        { hz: 3300, q: 1.1 },
+        { hz: 5800, q: 1.0 }
       ];
 
-      const NOMBRES = {
-        "-12": "8ª abajo",
-        "-11": "7ª mayor abajo",
-        "-10": "7ª menor abajo",
-        "-9": "6ª mayor abajo",
-        "-8": "6ª menor abajo",
-        "-7": "5ª justa abajo",
-        "-6": "4ª aumentada abajo",
-        "-5": "4ª justa abajo",
-        "-4": "3ª mayor abajo",
-        "-3": "3ª menor abajo",
-        "-2": "2ª mayor abajo",
-        "-1": "2ª menor abajo",
-        "0": "Unísono",
-        "1": "2ª menor arriba",
-        "2": "2ª mayor arriba",
-        "3": "3ª menor arriba",
-        "4": "3ª mayor arriba",
-        "5": "4ª justa arriba",
-        "6": "4ª aumentada arriba",
-        "7": "5ª justa arriba",
-        "8": "6ª menor arriba",
-        "9": "6ª mayor arriba",
-        "10": "7ª menor arriba",
-        "11": "7ª mayor arriba",
-        "12": "8ª arriba"
+      const TIMBRES = {
+        natural: { formante: 0.0,  tilt: 0.0,  aire: 0.015, coro: 0.14, vib: 0.05, exp: 0.35 },
+        fem:     { formante: 3.4,  tilt: 2.4,  aire: 0.055, coro: 0.50, vib: 0.15, exp: 0.55 },
+        masc:    { formante: -3.2, tilt: -2.4, aire: 0.040, coro: 0.40, vib: 0.12, exp: 0.55 },
+        aire:    { formante: 1.4,  tilt: 2.0,  aire: 0.115, coro: 0.62, vib: 0.17, exp: 0.50 },
+        doble:   { formante: 0.8,  tilt: 0.5,  aire: 0.025, coro: 0.32, vib: 0.08, exp: 0.42 }
       };
 
       let fuente = null;
       let base = { izq: null, der: null };
       let envolvente = null;
+      let analisis = null;
       let modo = "normal";
       let urlOriginal = null;
       let urlSalida = null;
       let nombreArchivo = "audio";
-      let temporizador = null;
       let decodificador = null;
+      let pendiente = null;
+      let token = 0;
 
-      /* ---------- lectura de muestras ---------- */
+      const esperar = () => new Promise((r) => setTimeout(r, 16));
+      const acotar = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-      function leer(datos, pos) {
-        if (pos < 0) return 0;
-        const n = datos.length;
-        const i = pos | 0;
-        if (i >= n - 1) return i === n - 1 ? datos[i] : 0;
-        const f = pos - i;
-        return datos[i] + (datos[i + 1] - datos[i]) * f;
-      }
-
-      /* ---------- FFT para el análisis de formantes ---------- */
+      /* ================= FFT ================= */
 
       function fft(re, im, invertir) {
         const n = re.length;
@@ -520,12 +507,8 @@
           for (; j & bit; bit >>= 1) j ^= bit;
           j ^= bit;
           if (i < j) {
-            let t = re[i];
-            re[i] = re[j];
-            re[j] = t;
-            t = im[i];
-            im[i] = im[j];
-            im[j] = t;
+            let t = re[i]; re[i] = re[j]; re[j] = t;
+            t = im[i]; im[i] = im[j]; im[j] = t;
           }
         }
 
@@ -536,22 +519,16 @@
           const mitad = len >> 1;
 
           for (let i = 0; i < n; i += len) {
-            let cr = 1;
-            let ci = 0;
-
+            let cr = 1, ci = 0;
             for (let j = 0; j < mitad; j++) {
-              const ur = re[i + j];
-              const ui = im[i + j];
-              const xr = re[i + j + mitad];
-              const xi = im[i + j + mitad];
+              const ur = re[i + j], ui = im[i + j];
+              const xr = re[i + j + mitad], xi = im[i + j + mitad];
               const vr = xr * cr - xi * ci;
               const vi = xr * ci + xi * cr;
-
               re[i + j] = ur + vr;
               im[i + j] = ui + vi;
               re[i + j + mitad] = ur - vr;
               im[i + j + mitad] = ui - vi;
-
               const ncr = cr * wr - ci * wi;
               ci = cr * wi + ci * wr;
               cr = ncr;
@@ -560,12 +537,283 @@
         }
 
         if (invertir) {
-          for (let i = 0; i < n; i++) {
-            re[i] /= n;
-            im[i] /= n;
+          for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+        }
+      }
+
+      function leer(datos, pos) {
+        if (pos < 0) return 0;
+        const n = datos.length;
+        const i = pos | 0;
+        if (i >= n - 1) return i === n - 1 ? datos[i] : 0;
+        const f = pos - i;
+        return datos[i] + (datos[i + 1] - datos[i]) * f;
+      }
+
+      /* ================= análisis ================= */
+
+      function aMono(tasa) {
+        const factor = tasa / TASA_ANALISIS;
+        const n = Math.max(1, Math.floor((fuente.izq.length - 2) / factor));
+        const out = new Float32Array(n);
+        const ancho = Math.max(1, Math.round(factor));
+
+        for (let i = 0; i < n; i++) {
+          const centro = Math.floor(i * factor);
+          const inicio = Math.max(0, centro - (ancho >> 1));
+          let acc = 0;
+          let c = 0;
+          for (let k = 0; k < ancho && inicio + k < fuente.izq.length; k++) {
+            acc += (fuente.izq[inicio + k] + fuente.der[inicio + k]) * 0.5;
+            c++;
+          }
+          out[i] = c ? acc / c : 0;
+        }
+        return out;
+      }
+
+      function rastrearTono(mono) {
+        const N = 1024;
+        const T = 2048;
+        const paso = 512;
+        const re = new Float32Array(T);
+        const im = new Float32Array(T);
+        const ventana = new Float32Array(N);
+
+        for (let i = 0; i < N; i++) {
+          ventana[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N);
+        }
+
+        const minLag = Math.max(3, Math.floor(TASA_ANALISIS / 1000));
+        const maxLag = Math.min(T / 2 - 2, Math.floor(TASA_ANALISIS / 65));
+
+        const total = Math.max(0, Math.floor((mono.length - N) / paso) + 1);
+        const midi = new Float32Array(total);
+        const conf = new Float32Array(total);
+        midi.fill(NaN);
+
+        for (let f = 0; f < total; f++) {
+          const off = f * paso;
+
+          for (let i = 0; i < N; i++) { re[i] = mono[off + i] * ventana[i]; im[i] = 0; }
+          for (let i = N; i < T; i++) { re[i] = 0; im[i] = 0; }
+
+          fft(re, im, false);
+
+          for (let k = 0; k < T; k++) {
+            const p = re[k] * re[k] + im[k] * im[k];
+            re[k] = p;
+            im[k] = 0;
+          }
+
+          fft(re, im, true);
+
+          const r0 = re[0] || 1e-12;
+          let mejor = 0;
+          let mejorLag = 0;
+
+          for (let lag = minLag; lag <= maxLag; lag++) {
+            if (re[lag] > mejor) { mejor = re[lag]; mejorLag = lag; }
+          }
+
+          const c = mejor / r0;
+
+          if (c > 0.34 && mejorLag > 0) {
+            const a1 = re[mejorLag - 1];
+            const a2 = re[mejorLag];
+            const a3 = re[mejorLag + 1];
+            const den = a1 - 2 * a2 + a3;
+            let d = den !== 0 ? (0.5 * (a1 - a3)) / den : 0;
+            d = acotar(d, -0.5, 0.5);
+
+            const f0 = TASA_ANALISIS / (mejorLag + d);
+            midi[f] = 69 + 12 * Math.log2(f0 / 440);
+            conf[f] = acotar((c - 0.3) / 0.45, 0, 1);
+          }
+        }
+
+        return { midi, conf, total, fps: TASA_ANALISIS / paso };
+      }
+
+      function suavizarMelodia(seg) {
+        const { midi, conf } = seg;
+        let ultimo = NaN;
+
+        for (let i = 0; i < midi.length; i++) {
+          if (!Number.isFinite(midi[i])) {
+            midi[i] = ultimo;
+          } else {
+            ultimo = midi[i];
+          }
+        }
+
+        const copia = Float32Array.from(midi);
+
+        for (let i = 0; i < midi.length; i++) {
+          const vals = [];
+          for (let k = -2; k <= 2; k++) {
+            const j = i + k;
+            if (j < 0 || j >= copia.length) continue;
+            if (!Number.isFinite(copia[j])) continue;
+            if (conf[j] < 0.2 && k !== 0) continue;
+            vals.push(copia[j]);
+          }
+          if (vals.length >= 3) {
+            vals.sort((a, b) => a - b);
+            midi[i] = vals[vals.length >> 1];
           }
         }
       }
+
+      function correlacion(a, b) {
+        let sa = 0, sb = 0;
+        for (let i = 0; i < 12; i++) { sa += a[i]; sb += b[i]; }
+        const ma = sa / 12, mb = sb / 12;
+        let num = 0, da = 0, db = 0;
+
+        for (let i = 0; i < 12; i++) {
+          const x = a[i] - ma;
+          const y = b[i] - mb;
+          num += x * y;
+          da += x * x;
+          db += y * y;
+        }
+
+        if (da < 1e-9 || db < 1e-9) return 0;
+        return num / Math.sqrt(da * db);
+      }
+
+      function detectarTonalidad(seg) {
+        const peso = new Float32Array(12);
+        let conTono = 0;
+        let total = 0;
+
+        for (let i = 0; i < seg.midi.length; i++) {
+          total++;
+          if (Number.isFinite(seg.midi[i]) && seg.conf[i] > 0.25) {
+            const m = Math.round(seg.midi[i]);
+            peso[((m % 12) + 12) % 12] += 0.4 + seg.conf[i];
+            conTono++;
+          }
+        }
+
+        let mejor = -2;
+        let raiz = 0;
+        let escala = "mayor";
+
+        for (let r = 0; r < 12; r++) {
+          const perfiles = [["mayor", MAYOR], ["menor", MENOR]];
+
+          for (let p = 0; p < 2; p++) {
+            const rot = new Array(12);
+            for (let k = 0; k < 12; k++) rot[(k + r) % 12] = perfiles[p][1][k];
+            const c = correlacion(peso, rot);
+            if (c > mejor) {
+              mejor = c;
+              raiz = r;
+              escala = perfiles[p][0];
+            }
+          }
+        }
+
+        return { raiz, escala, proporcion: total ? conTono / total : 0 };
+      }
+
+      function segmentar(seg, durMin) {
+        const { midi, conf, fps } = seg;
+        const gate = new Float32Array(midi.length);
+        let notas = 0;
+
+        const cerrar = (a, b) => {
+          if ((b - a) / fps >= durMin) {
+            for (let k = a; k < b; k++) gate[k] = 1;
+            notas++;
+          }
+        };
+
+        let ini = -1;
+
+        for (let i = 0; i < midi.length; i++) {
+          const valido = conf[i] > 0.2 && Number.isFinite(midi[i]);
+
+          if (!valido) {
+            if (ini >= 0) cerrar(ini, i);
+            ini = -1;
+            continue;
+          }
+
+          if (ini < 0) { ini = i; continue; }
+
+          const prev = midi[i - 1];
+          if (!Number.isFinite(prev) || Math.abs(midi[i] - prev) > 0.75) {
+            cerrar(ini, i);
+            ini = i;
+          }
+        }
+
+        if (ini >= 0) cerrar(ini, midi.length);
+
+        return { gate, notas };
+      }
+
+      function analizar() {
+        const mono = aMono(fuente.tasa);
+        const seg = rastrearTono(mono);
+        suavizarMelodia(seg);
+
+        const tonalidad = detectarTonalidad(seg);
+
+        return {
+          midi: seg.midi,
+          conf: seg.conf,
+          fps: seg.fps,
+          raiz: tonalidad.raiz,
+          escala: tonalidad.escala,
+          proporcion: tonalidad.proporcion,
+          gate: null
+        };
+      }
+
+      function melodiaEn(a, t) {
+        const x = t * a.fps;
+        const i = Math.floor(x);
+
+        if (i < 0 || i >= a.midi.length - 1) return NaN;
+
+        const f = x - i;
+        const m0 = a.midi[i];
+        const m1 = a.midi[i + 1];
+
+        if (!Number.isFinite(m0) && !Number.isFinite(m1)) return NaN;
+        if (!Number.isFinite(m0)) return m1;
+        if (!Number.isFinite(m1)) return m0;
+
+        return m0 + (m1 - m0) * f;
+      }
+
+      function objetivoArmonia(m, raiz, escala, grados) {
+        const esc = ESCALAS[escala];
+        const rel = m - raiz;
+        const octava = Math.floor(rel / 12);
+        const dentro = rel - octava * 12;
+
+        let mejorG = 0;
+        let mejorD = 99;
+
+        for (let g = 0; g < 7; g++) {
+          let d = Math.abs(esc[g] - dentro);
+          if (d > 6) d = 12 - d;
+          if (d < mejorD) { mejorD = d; mejorG = g; }
+        }
+
+        const destino = octava * 7 + mejorG + grados;
+        const octDestino = Math.floor(destino / 7);
+        const idx = ((destino % 7) + 7) % 7;
+
+        return raiz + octDestino * 12 + esc[idx];
+      }
+
+      /* ================= envolvente espectral ================= */
 
       function calcularEnvolvente() {
         const N = 2048;
@@ -584,7 +832,7 @@
 
         for (let inicio = 0; inicio + N <= largo && cuenta < 200; inicio += paso) {
           for (let i = 0; i < N; i++) {
-            re[i] = fuente.izq[inicio + i] * ventana[i];
+            re[i] = (fuente.izq[inicio + i] + fuente.der[inicio + i]) * 0.5 * ventana[i];
             im[i] = 0;
           }
 
@@ -600,9 +848,7 @@
         const log = new Float32Array(N / 2 + 1);
         const inv = 1 / Math.max(1, cuenta);
 
-        for (let k = 0; k <= N / 2; k++) {
-          log[k] = Math.log(suma[k] * inv + 1e-9);
-        }
+        for (let k = 0; k <= N / 2; k++) log[k] = Math.log(suma[k] * inv + 1e-9);
 
         const suave = new Float32Array(N / 2 + 1);
         const radio = 16;
@@ -629,12 +875,10 @@
 
       function correccionDb(env, hz, r, fAmt) {
         const g = (leerEnv(env, hz / fAmt) - leerEnv(env, hz / r)) * 8.6859;
-        if (g > 15) return 15;
-        if (g < -15) return -15;
-        return g;
+        return acotar(g, -15, 15);
       }
 
-      /* ---------- filtros ---------- */
+      /* ================= filtros ================= */
 
       function biquadPico(tasa, f0, q, db) {
         const A = Math.pow(10, db / 40);
@@ -652,25 +896,49 @@
         return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
       }
 
-      function aplicarBiquad(datos, c) {
-        const b0 = c[0];
-        const b1 = c[1];
-        const b2 = c[2];
-        const a1 = c[3];
-        const a2 = c[4];
+      function biquadAlto(tasa, f0, db) {
+        const A = Math.pow(10, db / 40);
+        const w = (2 * Math.PI * f0) / tasa;
+        const alpha = (Math.sin(w) / 2) * Math.SQRT2;
+        const cw = Math.cos(w);
+        const raiz = 2 * Math.sqrt(A) * alpha;
 
-        let x1 = 0;
-        let x2 = 0;
-        let y1 = 0;
-        let y2 = 0;
+        const b0 = A * (A + 1 + (A - 1) * cw + raiz);
+        const b1 = -2 * A * (A - 1 + (A + 1) * cw);
+        const b2 = A * (A + 1 + (A - 1) * cw - raiz);
+        const a0 = A + 1 - (A - 1) * cw + raiz;
+        const a1 = 2 * (A - 1 - (A + 1) * cw);
+        const a2 = A + 1 - (A - 1) * cw - raiz;
+
+        return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+      }
+
+      function biquadBajo(tasa, f0, db) {
+        const A = Math.pow(10, db / 40);
+        const w = (2 * Math.PI * f0) / tasa;
+        const alpha = (Math.sin(w) / 2) * Math.SQRT2;
+        const cw = Math.cos(w);
+        const raiz = 2 * Math.sqrt(A) * alpha;
+
+        const b0 = A * (A + 1 - (A - 1) * cw + raiz);
+        const b1 = 2 * A * (A - 1 - (A + 1) * cw);
+        const b2 = A * (A + 1 - (A - 1) * cw - raiz);
+        const a0 = A + 1 + (A - 1) * cw + raiz;
+        const a1 = -2 * (A - 1 + (A + 1) * cw);
+        const a2 = A + 1 + (A - 1) * cw - raiz;
+
+        return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+      }
+
+      function aplicarBiquad(datos, c) {
+        const b0 = c[0], b1 = c[1], b2 = c[2], a1 = c[3], a2 = c[4];
+        let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
 
         for (let i = 0; i < datos.length; i++) {
           const x = datos[i];
           const y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
-          x2 = x1;
-          x1 = x;
-          y2 = y1;
-          y1 = y;
+          x2 = x1; x1 = x;
+          y2 = y1; y1 = y;
           datos[i] = y;
         }
       }
@@ -691,45 +959,275 @@
         }
       }
 
-      /* ---------- desplazamiento de tono ---------- */
+      /* ================= efectos de coro ================= */
 
-      function desplazar(sI, sD, total, speed, ratio) {
+      function aplicarAire(izq, der, cantidad, tasa) {
+        let semilla = 12345;
+        const alfa = 1 - Math.exp(-1 / (tasa * 0.015));
+        let eL = 0, eR = 0;
+
+        for (let i = 0; i < izq.length; i++) {
+          const l = izq[i];
+          const r = der[i];
+
+          eL += (Math.abs(l) - eL) * alfa;
+          eR += (Math.abs(r) - eR) * alfa;
+
+          semilla = (Math.imul(semilla, 1103515245) + 12345) & 0x7fffffff;
+          const n1 = semilla / 0x3fffffff - 1;
+          semilla = (Math.imul(semilla, 1103515245) + 12345) & 0x7fffffff;
+          const n2 = semilla / 0x3fffffff - 1;
+
+          izq[i] = l + n1 * eL * cantidad;
+          der[i] = r + n2 * eR * cantidad;
+        }
+      }
+
+      function aplicarCoro(izq, der, mezcla, tasa) {
+        const n = izq.length;
+        const tam = Math.ceil(tasa * 0.05) + 4;
+        const bufL = new Float32Array(tam);
+        const bufR = new Float32Array(tam);
+        const taps = [
+          { d: 0.014, f: 0.31, p: 0.0 },
+          { d: 0.024, f: 0.23, p: 2.4 }
+        ];
+        const dos = Math.PI * 2;
+
+        for (let i = 0; i < n; i++) {
+          const w = i % tam;
+          bufL[w] = izq[i];
+          bufR[w] = der[i];
+
+          let aL = izq[i];
+          let aR = der[i];
+
+          for (let k = 0; k < taps.length; k++) {
+            const tp = taps[k];
+            const retardo = tasa * (tp.d + 0.0035 * Math.sin((dos * tp.f * i) / tasa + tp.p));
+            const pos = i - retardo;
+            const i0 = Math.floor(pos);
+            const f = pos - i0;
+            const j0 = ((i0 % tam) + tam) % tam;
+            const j1 = (j0 + 1) % tam;
+
+            aL += (bufL[j0] + (bufL[j1] - bufL[j0]) * f) * mezcla * 0.55;
+            aR += (bufR[j0] + (bufR[j1] - bufR[j0]) * f) * mezcla * 0.55;
+          }
+
+          izq[i] = aL;
+          der[i] = aR;
+        }
+      }
+
+      /* ================= desplazamiento con curva de tono ================= */
+
+      function construirCapa(sI, sD, total, speed, pr, gan) {
         const oI = new Float32Array(total);
         const oD = new Float32Array(total);
+        const nPr = pr.length;
+        const nG = gan.length;
 
-        if (Math.abs(ratio - 1) < 1e-6 && Math.abs(speed - 1) < 1e-6) {
-          const n = Math.min(total, sI.length);
-          oI.set(sI.subarray(0, n));
-          oD.set(sD.subarray(0, n));
-          return { izq: oI, der: oD };
-        }
-
-        const p = ratio / speed;
         let bloque = 0;
+        let nb = 0;
 
         for (let j = 0; j < total; j++) {
           const k = j * speed;
 
-          while (k - bloque >= SALTO) bloque += SALTO;
+          while (k - bloque >= SALTO) { bloque += SALTO; nb++; }
 
           const t = k - bloque;
           const ti = t | 0;
 
           let w1 = VENTANA[ti];
-          w1 += (VENTANA[ti + 1] - w1) * (t - ti);
+          if (ti < 1025) w1 += (VENTANA[ti + 1] - w1) * (t - ti);
           const w2 = 1 - w1;
 
+          const p = pr[nb < nPr ? nb : nPr - 1];
           const a = bloque + t * p;
           const b = bloque - SALTO + (t + SALTO) * p;
 
-          oI[j] = w1 * leer(sI, a) + w2 * leer(sI, b);
-          oD[j] = w1 * leer(sD, a) + w2 * leer(sD, b);
+          const g0 = gan[nb < nG ? nb : nG - 1];
+          const g1 = gan[nb + 1 < nG ? nb + 1 : nG - 1];
+          const g = g0 + (g1 - g0) * (t / SALTO);
+
+          oI[j] = (w1 * leer(sI, a) + w2 * leer(sI, b)) * g;
+          oD[j] = (w1 * leer(sD, a) + w2 * leer(sD, b)) * g;
         }
 
         return { izq: oI, der: oD };
       }
 
-      /* ---------- WAV ---------- */
+      function curvaTono(voz, total, speed, tasa, a) {
+        const nb = Math.ceil(total / SALTO) + 2;
+        const bruto = new Float32Array(nb);
+        const t = TIMBRES[voz.timbre] || TIMBRES.natural;
+        let ultimo = 1;
+
+        for (let i = 0; i < nb; i++) {
+          const j = i * SALTO + SALTO / 2;
+          const ts = (j * speed) / tasa;
+          const m = melodiaEn(a, ts);
+          let r = ultimo;
+
+          if (Number.isFinite(m)) {
+            const destino = objetivoArmonia(m, a.raiz, a.escala, voz.grados);
+            let st = acotar(destino - m, -14, 14);
+            st += t.vib * Math.sin(2 * Math.PI * 5.1 * ts + voz.fase);
+            r = Math.pow(2, st / 12);
+          }
+
+          if (!Number.isFinite(r)) r = ultimo;
+          r = acotar(r, 0.6, 1.7);
+          bruto[i] = r;
+          ultimo = r;
+        }
+
+        const med = new Float32Array(nb);
+
+        for (let i = 0; i < nb; i++) {
+          const a1 = bruto[i > 0 ? i - 1 : 0];
+          const b1 = bruto[i];
+          const c1 = bruto[i + 1 < nb ? i + 1 : nb - 1];
+          med[i] = a1 + b1 + c1 - Math.min(a1, b1, c1) - Math.max(a1, b1, c1);
+        }
+
+        const out = new Float32Array(nb);
+        let s = med[0];
+
+        for (let i = 0; i < nb; i++) {
+          s += (med[i] - s) * 0.5;
+          out[i] = s;
+        }
+
+        return out;
+      }
+
+      function curvaCompuerta(a, total, speed, tasa) {
+        const nb = Math.ceil(total / SALTO) + 2;
+        const crudo = new Float32Array(nb);
+        const largo = a.gate ? a.gate.length : 0;
+
+        for (let i = 0; i < nb; i++) {
+          const ts = ((i * SALTO + SALTO / 2) * speed) / tasa;
+          const x = ts * a.fps;
+          const k = Math.floor(x);
+          let g = 0;
+
+          if (k >= 0 && k < largo) {
+            const f = x - k;
+            const g0 = a.gate[k];
+            const g1 = k + 1 < largo ? a.gate[k + 1] : g0;
+            g = g0 + (g1 - g0) * f;
+          }
+
+          crudo[i] = g;
+        }
+
+        let s = 0;
+
+        for (let i = 0; i < nb; i++) {
+          const objetivo = crudo[i];
+          const k = objetivo > s ? 0.35 : 0.12;
+          s += (objetivo - s) * k;
+          crudo[i] = s;
+        }
+
+        return crudo;
+      }
+
+      function aplicarTimbre(capa, voz, tasa, pr) {
+        const t = TIMBRES[voz.timbre] || TIMBRES.natural;
+
+        let suma = 0;
+        for (let i = 0; i < pr.length; i++) suma += pr[i];
+        const r = suma / pr.length || 1;
+
+        const fAmt = Math.pow(r, t.exp) * Math.pow(2, t.formante / 12);
+
+        if (envolvente) ecualizar(capa.izq, capa.der, r, fAmt, tasa, envolvente);
+
+        if (Math.abs(t.tilt) > 0.1) {
+          const alto = biquadAlto(tasa, 3200, t.tilt);
+          aplicarBiquad(capa.izq, alto);
+          aplicarBiquad(capa.der, alto);
+
+          const bajo = biquadBajo(tasa, 220, -t.tilt * 0.7);
+          aplicarBiquad(capa.izq, bajo);
+          aplicarBiquad(capa.der, bajo);
+        }
+
+        if (t.aire > 0.001) aplicarAire(capa.izq, capa.der, t.aire, tasa);
+        if (t.coro > 0.001) aplicarCoro(capa.izq, capa.der, t.coro, tasa);
+      }
+
+      /* ================= base según el modo ================= */
+
+      function prepararBase() {
+        if (!fuente) return;
+
+        const { izq, der, largo } = fuente;
+
+        if (modo === "normal") {
+          base = { izq, der };
+          return;
+        }
+
+        const bI = new Float32Array(largo);
+        const bD = new Float32Array(largo);
+
+        if (modo === "voz") {
+          for (let i = 0; i < largo; i++) {
+            const m = (izq[i] + der[i]) * 0.5;
+            bI[i] = m;
+            bD[i] = m;
+          }
+          base = { izq: bI, der: bD };
+          return;
+        }
+
+        if (modo === "karaoke") {
+          for (let i = 0; i < largo; i++) {
+            const d = (izq[i] - der[i]) * 0.5;
+            bI[i] = d;
+            bD[i] = d;
+          }
+          base = { izq: bI, der: bD };
+          return;
+        }
+
+        const k = 0.9874;
+        let xI = 0, yI = 0, xD = 0, yD = 0;
+
+        for (let i = 0; i < largo; i++) {
+          const nI = izq[i];
+          const nD = der[i];
+          yI = k * (yI + nI - xI);
+          yD = k * (yD + nD - xD);
+          xI = nI;
+          xD = nD;
+          bI[i] = yI;
+          bD[i] = yD;
+        }
+
+        base = { izq: bI, der: bD };
+      }
+
+      function detectarMono(izq, der) {
+        if (izq === der) return true;
+        const n = Math.min(izq.length, 200000);
+        let distintos = 0;
+        let total = 0;
+
+        for (let i = 0; i < n; i += 13) {
+          total++;
+          if (Math.abs(izq[i] - der[i]) > 1e-4) distintos++;
+        }
+
+        return total === 0 || distintos / total < 0.02;
+      }
+
+      /* ================= WAV ================= */
 
       function aWav(izq, der, tasa) {
         const n = izq.length;
@@ -737,9 +1235,7 @@
         const vista = new DataView(buffer);
 
         const texto = (pos, txt) => {
-          for (let i = 0; i < txt.length; i++) {
-            vista.setUint8(pos + i, txt.charCodeAt(i));
-          }
+          for (let i = 0; i < txt.length; i++) vista.setUint8(pos + i, txt.charCodeAt(i));
         };
 
         texto(0, "RIFF");
@@ -776,218 +1272,208 @@
         return buffer;
       }
 
-      /* ---------- fuente y modos ---------- */
-
-      function detectarMono(izq, der) {
-        if (izq === der) return true;
-        const n = Math.min(izq.length, 200000);
-        let distintos = 0;
-        let total = 0;
-
-        for (let i = 0; i < n; i += 13) {
-          total++;
-          if (Math.abs(izq[i] - der[i]) > 1e-4) distintos++;
-        }
-
-        return total === 0 || distintos / total < 0.02;
-      }
-
-      function prepararBase() {
-        if (!fuente) return;
-
-        const { izq, der, largo } = fuente;
-
-        if (modo === "normal") {
-          base = { izq, der };
-          return;
-        }
-
-        const bI = new Float32Array(largo);
-        const bD = new Float32Array(largo);
-
-        if (modo === "voz") {
-          for (let i = 0; i < largo; i++) {
-            const m = (izq[i] + der[i]) * 0.5;
-            bI[i] = m;
-            bD[i] = m;
-          }
-          base = { izq: bI, der: bD };
-          return;
-        }
-
-        if (modo === "karaoke") {
-          for (let i = 0; i < largo; i++) {
-            const d = (izq[i] - der[i]) * 0.5;
-            bI[i] = d;
-            bD[i] = d;
-          }
-          base = { izq: bI, der: bD };
-          return;
-        }
-
-        const a = 0.9874;
-        let xI = 0;
-        let yI = 0;
-        let xD = 0;
-        let yD = 0;
-
-        for (let i = 0; i < largo; i++) {
-          const nI = izq[i];
-          const nD = der[i];
-          yI = a * (yI + nI - xI);
-          yD = a * (yD + nD - xD);
-          xI = nI;
-          xD = nD;
-          bI[i] = yI;
-          bD[i] = yD;
-        }
-
-        base = { izq: bI, der: bD };
-      }
-
-      /* ---------- interfaz de voces ---------- */
+      /* ================= interfaz ================= */
 
       function leerVoces() {
-        return Array.from(document.querySelectorAll(".voz")).map((nodo) => ({
-          indice: Number(nodo.dataset.indice),
+        return Array.from(document.querySelectorAll(".voz")).map((nodo, i) => ({
+          indice: i,
           activa: nodo.querySelector(".voz-activa").checked,
-          semitonos: Number(nodo.querySelector(".voz-tono").value),
-          exponente: Number(nodo.querySelector(".voz-timbre").value),
-          volumen: Number(nodo.querySelector(".voz-volumen").value) / 100
+          grados: nodo.querySelector(".voz-grado") ? Number(nodo.querySelector(".voz-grado").value) : 0,
+          timbre: nodo.querySelector(".voz-timbre") ? nodo.querySelector(".voz-timbre").value : "natural",
+          vol: Number(nodo.querySelector(".voz-volumen").value) / 100,
+          fase: i * 1.9
         }));
       }
 
       function mostrarValores() {
         document.querySelectorAll(".voz").forEach((nodo) => {
-          const st = nodo.querySelector(".voz-tono").value;
-          nodo.querySelector(".salida-tono").textContent = st;
-          nodo.querySelector(".intervalo").textContent = NOMBRES[st] || "Intervalo";
           nodo.querySelector(".salida-vol").textContent =
             nodo.querySelector(".voz-volumen").value;
-          nodo.classList.toggle(
-            "apagada",
-            !nodo.querySelector(".voz-activa").checked
-          );
+          nodo.classList.toggle("apagada", !nodo.querySelector(".voz-activa").checked);
         });
 
         document.querySelector("#valorVelocidad").textContent =
-          Number(velocidad.value).toFixed(2);
-        document.querySelector("#valorVolumen").textContent = volGeneral.value;
+          Number(el.velocidad.value).toFixed(2);
+        document.querySelector("#valorVolumen").textContent = el.volGeneral.value;
+        el.valorMinNota.textContent = Number(el.minNota.value).toFixed(2);
       }
 
-      /* ---------- procesado ---------- */
+      function mostrarDatos(seg) {
+        const nombresEscala = { mayor: "mayor", menor: "menor" };
+        el.datoTonalidad.textContent =
+          NOMBRES_NOTA[analisis.raiz] + " " + nombresEscala[analisis.escala];
+        el.datoVoz.textContent = Math.round(analisis.proporcion * 100) + " %";
+        el.datoNotas.textContent = String(seg.notas);
+      }
 
-      function procesar() {
-        if (!fuente || !base.izq) return;
+      /* ================= generación ================= */
 
-        const speed = Number(velocidad.value);
-        const general = Number(volGeneral.value) / 100;
-        const voces = leerVoces().filter((v) => v.activa && v.volumen > 0);
+      async function generar() {
+        if (!fuente) return;
+
+        const miToken = ++token;
+        const speed = Number(el.velocidad.value);
+        const general = Number(el.volGeneral.value) / 100;
+        const tasa = fuente.tasa;
         const total = Math.max(1, Math.floor(fuente.largo / speed));
+        const voces = leerVoces();
+
+        if (!analisis) {
+          el.estado.textContent = "Analizando la melodía y la tonalidad…";
+          await esperar();
+          analisis = analizar();
+        }
+
+        if (token !== miToken) return;
+
+        if (!envolvente) {
+          el.estado.textContent = "Midiendo el timbre…";
+          await esperar();
+          envolvente = calcularEnvolvente();
+        }
+
+        if (token !== miToken) return;
+
+        const seg = segmentar(analisis, Number(el.minNota.value));
+        analisis.gate = seg.gate;
+        mostrarDatos(seg);
+
+        prepararBase();
+
+        const compuerta = curvaCompuerta(analisis, total, speed, tasa);
 
         const acumI = new Float32Array(total);
         const acumD = new Float32Array(total);
 
-        if (voces.length > 0) {
-          let suma = 0;
-          for (let i = 0; i < voces.length; i++) suma += voces[i].volumen;
+        let sumaVol = 0;
+        for (let i = 0; i < voces.length; i++) {
+          if (voces[i].activa && voces[i].vol > 0) sumaVol += voces[i].vol;
+        }
 
-          const escala = (suma > 1 ? 1 / suma : 1) * general;
+        const escala = (sumaVol > 1 ? 1 / sumaVol : 1) * general;
 
-          if (!envolvente) envolvente = calcularEnvolvente();
+        for (let n = 0; n < voces.length; n++) {
+          const voz = voces[n];
+          if (!voz.activa || voz.vol <= 0) continue;
+          if (token !== miToken) return;
 
-          for (let v = 0; v < voces.length; v++) {
-            const voz = voces[v];
-            const r = Math.pow(2, voz.semitonos / 12);
-            const fAmt = Math.pow(r, voz.exponente);
-            const capa = desplazar(base.izq, base.der, total, speed, r);
+          el.estado.textContent =
+            n === 0 ? "Mezclando la voz principal…" : "Generando el coro " + n + "…";
+          await esperar();
 
-            if (Math.abs(r - 1) > 0.002) {
-              ecualizar(capa.izq, capa.der, r, fAmt, fuente.tasa, envolvente);
+          let capa;
+          const sinCambios = n === 0 && Math.abs(speed - 1) < 1e-6;
+
+          if (sinCambios) {
+            capa = { izq: base.izq, der: base.der };
+          } else {
+            const nb = Math.ceil(total / SALTO) + 2;
+            let pr;
+
+            if (n === 0) {
+              pr = new Float32Array(nb);
+              pr.fill(1 / speed);
+            } else {
+              pr = curvaTono(voz, total, speed, tasa, analisis);
             }
 
-            const pan = voz.indice === 0 ? 0 : voz.indice === 1 ? -0.25 : 0.25;
-            const ang = ((pan + 1) * Math.PI) / 4;
-            const gL = escala * voz.volumen * Math.cos(ang) * Math.SQRT2;
-            const gR = escala * voz.volumen * Math.sin(ang) * Math.SQRT2;
+            const gan = n === 0 ? new Float32Array(nb).fill(1) : compuerta;
 
-            for (let j = 0; j < total; j++) {
-              acumI[j] += capa.izq[j] * gL;
-              acumD[j] += capa.der[j] * gR;
+            capa = construirCapa(base.izq, base.der, total, speed, pr, gan);
+
+            if (n > 0) {
+              el.estado.textContent = "Dando timbre al coro " + n + "…";
+              await esperar();
+              if (token !== miToken) return;
+              aplicarTimbre(capa, voz, tasa, pr);
             }
+          }
+
+          const pan = n === 0 ? 0 : n === 1 ? -0.3 : 0.3;
+          const ang = ((pan + 1) * Math.PI) / 4;
+          const gL = escala * voz.vol * Math.cos(ang) * Math.SQRT2;
+          const gR = escala * voz.vol * Math.sin(ang) * Math.SQRT2;
+
+          const m = Math.min(total, capa.izq.length);
+
+          for (let j = 0; j < m; j++) {
+            acumI[j] += capa.izq[j] * gL;
+            acumD[j] += capa.der[j] * gR;
           }
         }
 
-        const wav = aWav(acumI, acumD, fuente.tasa);
+        if (token !== miToken) return;
+
+        el.estado.textContent = "Escribiendo el WAV…";
+        await esperar();
+
+        const wav = aWav(acumI, acumD, tasa);
         const blob = new Blob([wav], { type: "audio/wav" });
 
-        const sonando = !salida.paused && !salida.ended;
+        const sonando = !el.salida.paused && !el.salida.ended;
         const proporcion =
-          salida.duration > 0 ? salida.currentTime / salida.duration : 0;
+          el.salida.duration > 0 ? el.salida.currentTime / el.salida.duration : 0;
 
         if (urlSalida) URL.revokeObjectURL(urlSalida);
 
         urlSalida = URL.createObjectURL(blob);
-        salida.src = urlSalida;
+        el.salida.src = urlSalida;
 
-        descarga.href = urlSalida;
-        descarga.download = nombreArchivo + "-armonias.wav";
-        descarga.hidden = false;
+        el.descarga.href = urlSalida;
+        el.descarga.download = nombreArchivo + "-coros.wav";
+        el.descarga.hidden = false;
 
         if (sonando) {
-          salida.addEventListener(
+          el.salida.addEventListener(
             "loadedmetadata",
             () => {
-              salida.currentTime = Math.min(
-                proporcion * salida.duration,
-                Math.max(0, salida.duration - 0.15)
+              el.salida.currentTime = Math.min(
+                proporcion * el.salida.duration,
+                Math.max(0, el.salida.duration - 0.15)
               );
-              salida.play().catch(() => {});
+              el.salida.play().catch(() => {});
             },
             { once: true }
           );
         }
 
-        estado.textContent =
-          voces.length === 0
-            ? "Ninguna voz activa: la copia queda en silencio."
-            : "Copia lista. Pulsa reproducir o descarga el WAV.";
+        el.estado.textContent = sumaVol === 0
+          ? "Todo en silencio: sube el volumen de alguna voz."
+          : "Listo. Pulsa reproducir o descarga el WAV.";
       }
 
-      function programarProceso(mensaje) {
+      function programar(mensaje) {
         if (!fuente) return;
-
-        estado.textContent = mensaje || "Procesando…";
-        clearTimeout(temporizador);
-
-        temporizador = setTimeout(() => {
-          try {
-            prepararBase();
-            procesar();
-          } catch (error) {
+        if (mensaje) el.estado.textContent = mensaje;
+        clearTimeout(pendiente);
+        pendiente = setTimeout(() => {
+          generar().catch((error) => {
             console.error(error);
-            estado.textContent =
-              "No se pudo procesar el audio. Prueba con un archivo más corto.";
-          }
-        }, 70);
+            el.estado.textContent =
+              "No se pudo procesar. Prueba con un audio más corto.";
+          });
+        }, 90);
       }
 
-      /* ---------- carga de archivo ---------- */
+      /* ================= carga ================= */
 
-      archivoInput.addEventListener("change", async () => {
-        const archivo = archivoInput.files[0];
+      el.archivo.addEventListener("change", async () => {
+        const archivo = el.archivo.files[0];
         if (!archivo) return;
 
         nombreArchivo = archivo.name.replace(/\.[^.]+$/, "") || "audio";
-        estado.textContent = "Leyendo el archivo…";
-        descarga.hidden = true;
+        el.estado.textContent = "Leyendo el archivo…";
+        el.descarga.hidden = true;
+
+        analisis = null;
         envolvente = null;
+        token++;
 
         try {
           const Ctx = window.AudioContext || window.webkitAudioContext;
 
           if (!Ctx) {
-            estado.textContent = "Este navegador no admite el procesamiento de audio.";
+            el.estado.textContent = "Este navegador no admite el procesamiento de audio.";
             return;
           }
 
@@ -997,42 +1483,38 @@
           const buffer = await decodificador.decodeAudioData(datos);
 
           const izq = buffer.getChannelData(0);
-          const der =
-            buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : izq;
+          const der = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : izq;
 
           fuente = { izq, der, largo: buffer.length, tasa: buffer.sampleRate };
 
           const esMono = detectarMono(izq, der);
 
           if (urlOriginal) URL.revokeObjectURL(urlOriginal);
-
           urlOriginal = URL.createObjectURL(archivo);
-          original.src = urlOriginal;
+          el.original.src = urlOriginal;
 
-          controles.hidden = false;
+          el.controles.hidden = false;
 
           document.querySelector("#modoVoz").disabled = esMono;
           document.querySelector("#modoKaraoke").disabled = esMono;
 
-          if (esMono && (modo === "voz" || modo === "karaoke")) {
-            aplicarModo("normal");
-          }
+          if (esMono && (modo === "voz" || modo === "karaoke")) aplicarModo("normal");
 
-          avisoPistas.classList.toggle("alerta", esMono);
-          avisoPistas.textContent = esMono
-            ? "Este archivo tiene los dos canales idénticos (mono), así que no hay centro y lados que separar. Con estéreo sí funciona."
-            : "Original: todo. Quitar instrumentos: deja el centro (la voz). Quitar voz: cancela el centro y queda la base.";
+          el.avisoPistas.classList.toggle("alerta", esMono);
+          el.avisoPistas.textContent = esMono
+            ? "Este archivo tiene los dos canales idénticos (mono). No hay centro ni lados que separar, pero las armonías funcionan igual."
+            : "Mezcla completa: todo. Centro: deja la voz al frente. Quitar voz: cancela el centro. Reducir graves: quita el peso de abajo.";
 
           mostrarValores();
-          programarProceso("Preparando las armonías…");
+          programar("Analizando el audio…");
         } catch (error) {
           console.error(error);
-          estado.textContent =
+          el.estado.textContent =
             "No se pudo leer el archivo. Prueba con MP3, WAV o M4A.";
         }
       });
 
-      /* ---------- modos ---------- */
+      /* ================= modos ================= */
 
       function aplicarModo(nuevo) {
         modo = nuevo;
@@ -1048,7 +1530,7 @@
           botones[clave].classList.toggle("activo", clave === nuevo);
         });
 
-        programarProceso("Aplicando el modo…");
+        programar("Cambiando la fuente de la armonía…");
       }
 
       document.querySelector("#modoNormal").addEventListener("click", () => aplicarModo("normal"));
@@ -1056,115 +1538,124 @@
       document.querySelector("#modoKaraoke").addEventListener("click", () => aplicarModo("karaoke"));
       document.querySelector("#modoFiltro").addEventListener("click", () => aplicarModo("filtro"));
 
-      /* ---------- recetas ---------- */
+      /* ================= recetas ================= */
 
       const RECETAS = {
         trio: [
-          { activa: true, st: 0, timbre: 0.25, vol: 100 },
-          { activa: true, st: 4, timbre: 0.25, vol: 48 },
-          { activa: true, st: 7, timbre: 0.25, vol: 34 }
+          { activa: false, grados: 0, timbre: "natural", vol: 100 },
+          { activa: true, grados: 2, timbre: "fem", vol: 45 },
+          { activa: true, grados: 4, timbre: "masc", vol: 32 }
         ],
         mixto: [
-          { activa: true, st: 0, timbre: 0.25, vol: 100 },
-          { activa: true, st: 5, timbre: 0.6, vol: 46 },
-          { activa: true, st: -5, timbre: 0.45, vol: 38 }
+          { activa: false, grados: 0, timbre: "natural", vol: 100 },
+          { activa: true, grados: 2, timbre: "fem", vol: 52 },
+          { activa: true, grados: -2, timbre: "masc", vol: 40 }
         ],
-        octavas: [
-          { activa: true, st: 0, timbre: 0.25, vol: 100 },
-          { activa: true, st: 12, timbre: 0.45, vol: 40 },
-          { activa: true, st: -12, timbre: 0.45, vol: 34 }
+        bajo: [
+          { activa: false, grados: 0, timbre: "natural", vol: 100 },
+          { activa: true, grados: -2, timbre: "masc", vol: 55 },
+          { activa: true, grados: 2, timbre: "doble", vol: 34 }
         ],
-        solo: [
-          { activa: true, st: 0, timbre: 0.25, vol: 100 },
-          { activa: false, st: 4, timbre: 0.25, vol: 48 },
-          { activa: false, st: 7, timbre: 0.25, vol: 34 }
+        gospel: [
+          { activa: false, grados: 0, timbre: "natural", vol: 100 },
+          { activa: true, grados: 4, timbre: "fem", vol: 46 },
+          { activa: true, grados: 7, timbre: "aire", vol: 34 }
         ]
       };
 
       function aplicarReceta(lista) {
-        document.querySelectorAll(".voz").forEach((nodo, i) => {
+        const nodos = Array.from(document.querySelectorAll(".voz"));
+
+        nodos.forEach((nodo, i) => {
           const datos = lista[i];
           if (!datos) return;
 
           nodo.querySelector(".voz-activa").checked = datos.activa;
-          nodo.querySelector(".voz-tono").value = datos.st;
-          nodo.querySelector(".voz-timbre").value = String(datos.timbre);
           nodo.querySelector(".voz-volumen").value = datos.vol;
+
+          const g = nodo.querySelector(".voz-grado");
+          if (g) g.value = String(datos.grados);
+
+          const t = nodo.querySelector(".voz-timbre");
+          if (t && datos.timbre) t.value = datos.timbre;
         });
 
+        document.querySelector("#vol0").value = 100;
         mostrarValores();
-        programarProceso("Aplicando la receta…");
+        programar("Aplicando la receta…");
       }
 
       document.querySelector("#recetaTrio").addEventListener("click", () => aplicarReceta(RECETAS.trio));
       document.querySelector("#recetaMixto").addEventListener("click", () => aplicarReceta(RECETAS.mixto));
-      document.querySelector("#recetaOctavas").addEventListener("click", () => aplicarReceta(RECETAS.octavas));
-      document.querySelector("#recetaSolo").addEventListener("click", () => aplicarReceta(RECETAS.solo));
+      document.querySelector("#recetaBajo").addEventListener("click", () => aplicarReceta(RECETAS.bajo));
+      document.querySelector("#recetaGospel").addEventListener("click", () => aplicarReceta(RECETAS.gospel));
 
-      /* ---------- reproducción ---------- */
+      /* ================= reproducción ================= */
 
-      botonReproducir.addEventListener("click", async () => {
+      el.reproducir.addEventListener("click", async () => {
         if (!fuente) {
-          estado.textContent = "Selecciona primero un archivo de audio.";
+          el.estado.textContent = "Selecciona primero un archivo de audio.";
           return;
         }
 
-        if (!salida.src) {
-          estado.textContent = "Espera un momento y vuelve a pulsar reproducir.";
-          programarProceso("Preparando las armonías…");
+        if (!el.salida.src) {
+          el.estado.textContent = "Espera un momento y vuelve a pulsar reproducir.";
+          programar("Preparando los coros…");
           return;
         }
 
         try {
-          await salida.play();
-          estado.textContent = "Reproduciendo las armonías.";
+          await el.salida.play();
+          el.estado.textContent = "Reproduciendo los coros.";
         } catch (error) {
           console.error(error);
-          estado.textContent = "No se pudo reproducir. Pulsa play en «Audio procesado».";
+          el.estado.textContent = "No se pudo reproducir. Pulsa play en «Audio procesado».";
         }
       });
 
-      botonDetener.addEventListener("click", () => {
-        salida.pause();
-        salida.currentTime = 0;
-        original.pause();
-        original.currentTime = 0;
-        estado.textContent = "Reproducción detenida.";
+      el.detener.addEventListener("click", () => {
+        el.salida.pause();
+        el.salida.currentTime = 0;
+        el.original.pause();
+        el.original.currentTime = 0;
+        el.estado.textContent = "Reproducción detenida.";
       });
 
-      salida.addEventListener("play", () => original.pause());
+      el.salida.addEventListener("play", () => el.original.pause());
 
-      /* ---------- eventos de los controles ---------- */
+      /* ================= eventos ================= */
 
-      velocidad.addEventListener("input", () => {
+      el.velocidad.addEventListener("input", () => {
         mostrarValores();
-        programarProceso("Ajustando la velocidad…");
+        programar("Ajustando la velocidad…");
       });
 
-      volGeneral.addEventListener("input", () => {
+      el.volGeneral.addEventListener("input", () => {
         mostrarValores();
-        programarProceso("Ajustando el volumen…");
+        programar("Ajustando el volumen…");
+      });
+
+      el.minNota.addEventListener("input", () => {
+        mostrarValores();
+        programar("Recalculando dónde canta el coro…");
       });
 
       document.querySelectorAll(".voz").forEach((nodo) => {
         nodo.querySelector(".voz-activa").addEventListener("change", () => {
           mostrarValores();
-          programarProceso("Actualizando las voces…");
-        });
-
-        nodo.querySelector(".voz-tono").addEventListener("input", () => {
-          mostrarValores();
-          programarProceso("Cambiando el intervalo…");
-        });
-
-        nodo.querySelector(".voz-timbre").addEventListener("change", () => {
-          programarProceso("Ajustando el timbre…");
+          programar("Actualizando los coros…");
         });
 
         nodo.querySelector(".voz-volumen").addEventListener("input", () => {
           mostrarValores();
-          programarProceso("Cambiando el volumen…");
+          programar("Cambiando el volumen…");
         });
+
+        const g = nodo.querySelector(".voz-grado");
+        if (g) g.addEventListener("change", () => programar("Cambiando el intervalo…"));
+
+        const t = nodo.querySelector(".voz-timbre");
+        if (t) t.addEventListener("change", () => programar("Cambiando la voz del coro…"));
       });
 
       mostrarValores();
