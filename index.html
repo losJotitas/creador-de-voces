@@ -1,179 +1,755 @@
-* {
-  box-sizing: border-box;
-}
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duplicador de voz</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#0b1020;
+    --tarjeta:#141c31;
+    --borde:#25314f;
+    --texto:#e8eeff;
+    --suave:#94a3c4;
+    --acento:#6d8bff;
+    --acento2:#a855f7;
+  }
+  [hidden]{ display:none !important; }
+  html, body { height: 100%; }
+  body{
+    margin:0;
+    padding:32px 16px 72px;
+    color:var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height:1.55;
+    background:
+      radial-gradient(900px 520px at 12% -10%, #23306b 0%, transparent 60%),
+      radial-gradient(700px 420px at 100% 0%, #4b1d6b 0%, transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .wrap{ max-width:760px; margin:0 auto; }
 
-body {
-  margin: 0;
-  padding: 32px 16px;
-  background: #f1f5f9;
-  color: #172033;
-  font-family: Arial, sans-serif;
-}
+  .cabecera{ text-align:center; margin-bottom:26px; }
+  .cabecera h1{
+    margin:0 0 8px;
+    font-size:clamp(26px, 5vw, 34px);
+    letter-spacing:-.5px;
+    background:linear-gradient(90deg, #c7d2fe, #a855f7);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .cabecera p{ margin:0; color:var(--suave); font-size:15px; }
 
-.panel {
-  max-width: 620px;
-  margin: 0 auto;
-  padding: 28px;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 8px 30px #17203318;
-}
-
-h1 {
-  margin-top: 0;
-}
-
-.intro,
-.nota {
-  color: #526079;
-  line-height: 1.5;
-}
-
-label,
-h2 {
-  display: block;
-  margin-top: 22px;
-  font-weight: 700;
-}
-
-input[type="file"],
-input[type="range"],
-audio {
-  display: block;
-  width: 100%;
-  margin-top: 10px;
-}
-
-audio {
-  margin-bottom: 18px;
-}
-
-button {
-  margin-top: 24px;
-  padding: 12px 18px;
-  border: 0;
-  border-radius: 8px;
-  background: #3457d5;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #2645b7;
-}
-
-#estado {
-  min-height: 24px;
-  color: #526079;
-}
-
-.nota {
-  margin-top: 28px;
-  font-size: 14px;
-}
-
-const selectorArchivo = document.querySelector("#archivo");
-const controles = document.querySelector("#controles");
-const audioOriginal = document.querySelector("#original");
-const controlTono = document.querySelector("#tono");
-const controlVelocidad = document.querySelector("#velocidad");
-const controlVolumen = document.querySelector("#volumen");
-const botonReproducir = document.querySelector("#reproducir");
-const botonSubirCancion = document.querySelector(".boton-subir-cancion");
-const estado = document.querySelector("#estado");
-
-let contexto;
-let fuente;
-let filtro;
-let ganancia;
-let urlAudio;
-
-function mostrarValores() {
-  document.querySelector("#valorTono").textContent =
-    Number(controlTono.value).toFixed(2);
-  document.querySelector("#valorVelocidad").textContent =
-    Number(controlVelocidad.value).toFixed(2);
-  document.querySelector("#valorVolumen").textContent =
-    controlVolumen.value;
-}
-
-function actualizarAudio() {
-  if (!contexto || !filtro || !ganancia) return;
-
-  filtro.frequency.value = 1000 * Number(controlTono.value);
-  audioOriginal.playbackRate = Number(controlVelocidad.value);
-  ganancia.gain.value = Number(controlVolumen.value) / 100;
-  mostrarValores();
-}
-
-selectorArchivo.addEventListener("change", () => {
-  const archivo = selectorArchivo.files[0];
-  if (!archivo) return;
-
-  if (urlAudio) URL.revokeObjectURL(urlAudio);
-
-  urlAudio = URL.createObjectURL(archivo);
-  audioOriginal.src = urlAudio;
-  controles.hidden = false;
-  estado.textContent = `Archivo cargado: ${archivo.name}`;
-});
-
-botonReproducir.addEventListener("click", async () => {
-  if (!audioOriginal.src) {
-    estado.textContent = "Primero selecciona un archivo de audio.";
-    return;
+  .tarjeta{
+    background:var(--tarjeta);
+    border:1px solid var(--borde);
+    border-radius:18px;
+    padding:22px;
+    margin-bottom:18px;
+    box-shadow:0 18px 40px #05070f80;
+  }
+  .paso{
+    margin:0 0 16px;
+    font-size:13px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--acento);
+    font-weight:700;
   }
 
-  try {
+  .zona{
+    border:2px dashed #33406a;
+    border-radius:14px;
+    padding:26px 18px;
+    text-align:center;
+    transition:.2s;
+    background:#0e1527;
+  }
+  .zona.activa{ border-color:var(--acento); background:#152043; }
+  .zona .icono{ font-size:34px; display:block; margin-bottom:6px; }
+  .zona-titulo{ margin:0; font-weight:700; }
+  .zona-sub{ margin:4px 0 16px; color:var(--suave); font-size:13px; }
+
+  .info{
+    display:flex; flex-direction:column; gap:2px;
+    margin-top:16px; padding:14px 16px;
+    border-radius:12px; background:#0e1527; border:1px solid var(--borde);
+    font-size:14px; word-break:break-word;
+  }
+  .meta{ color:var(--suave); font-size:12.5px; }
+
+  audio{ width:100%; margin-bottom:18px; filter:invert(.92) hue-rotate(180deg); }
+
+  .controles{ display:grid; gap:16px; }
+  .control label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-weight:700; font-size:14px;
+  }
+  .control .valor{
+    font-variant-numeric:tabular-nums;
+    color:var(--acento);
+    background:#1d2745;
+    border-radius:6px;
+    padding:1px 8px;
+    font-size:13px;
+  }
+  .control input[type="range"]{
+    width:100%; margin:8px 0 0; accent-color:var(--acento); cursor:pointer;
+  }
+  .ayuda{ margin:2px 0 0; font-size:12px; color:var(--suave); }
+
+  .btn{
+    font:inherit; font-weight:700; font-size:14.5px;
+    border:0; border-radius:10px; cursor:pointer;
+    padding:11px 18px; color:#fff;
+    transition:.18s; white-space:nowrap;
+  }
+  .btn.primario{ background:linear-gradient(135deg, var(--acento), var(--acento2)); }
+  .btn.primario:hover{ filter:brightness(1.12); }
+  .btn.sec{ background:#212c4a; border:1px solid var(--borde); }
+  .btn.sec:hover{ background:#2b3861; }
+  .btn.mini{
+    padding:7px 12px; font-size:13px; background:#212c4a;
+    border:1px solid var(--borde); text-decoration:none; color:var(--texto);
+  }
+  .btn.mini:hover{ background:#2b3861; }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; }
+
+  .acciones{
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    margin-top:20px;
+  }
+  .estado{ color:var(--suave); font-size:13.5px; margin:12px 0 0; min-height:20px; }
+  .acciones .estado{ margin:0; }
+
+  .fila{
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:14px;
+  }
+  .fila label{ font-weight:700; font-size:14px; }
+  .fila select, .fila input[type="number"]{
+    font:inherit; font-size:14px;
+    background:#0e1527; color:var(--texto);
+    border:1px solid var(--borde); border-radius:10px;
+    padding:9px 12px;
+  }
+  .fila input[type="number"]{ width:110px; }
+
+  .lista{ display:grid; gap:10px; margin-top:18px; }
+  .parte{
+    display:flex; align-items:center; gap:12px;
+    padding:11px 14px;
+    background:#0e1527; border:1px solid var(--borde); border-radius:12px;
+  }
+  .parte input[type="checkbox"]{ width:18px; height:18px; accent-color:var(--acento); cursor:pointer; }
+  .parte-info{ display:flex; flex-direction:column; flex:1; min-width:0; }
+  .parte-info strong{ font-size:14px; }
+  .parte-info .meta{
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .nota{
+    color:var(--suave); font-size:12.5px; text-align:center; margin:28px 0 0;
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="cabecera">
+    <h1>Duplicador de voz</h1>
+    <p>Sube una canción completa, escucha una copia con otro tono y velocidad, y divídela en partes descargables.</p>
+  </header>
+
+  <section class="tarjeta">
+    <h2 class="paso">1 · Sube tu canción</h2>
+    <div class="zona" id="zona">
+      <span class="icono">🎵</span>
+      <p class="zona-titulo">Arrastra el audio aquí</p>
+      <p class="zona-sub">MP3, WAV, OGG, M4A… · todo se procesa en tu navegador</p>
+      <input id="archivo" type="file" accept="audio/*" hidden>
+      <button class="btn primario" id="btnElegir" type="button">Elegir archivo</button>
+    </div>
+    <div class="info" id="infoArchivo" hidden></div>
+  </section>
+
+  <section class="tarjeta" id="panelAudio" hidden>
+    <h2 class="paso">2 · Escucha y ajusta</h2>
+    <audio id="original" controls preload="metadata"></audio>
+
+    <div class="controles">
+      <div class="control">
+        <label for="tono">Tono de la voz <span class="valor" id="valorTono">1.00</span></label>
+        <input id="tono" type="range" min="0.5" max="2" step="0.01" value="1">
+        <p class="ayuda">Hacia la izquierda más grave, hacia la derecha más agudo.</p>
+      </div>
+
+      <div class="control">
+        <label for="velocidad">Velocidad <span class="valor" id="valorVelocidad">1.00</span></label>
+        <input id="velocidad" type="range" min="0.5" max="2" step="0.01" value="1">
+        <p class="ayuda">También cambia la afinación: es el efecto clásico de voz duplicada.</p>
+      </div>
+
+      <div class="control">
+        <label for="volumen">Volumen de la copia <span class="valor" id="valorVolumen">70%</span></label>
+        <input id="volumen" type="range" min="0" max="100" step="1" value="70">
+      </div>
+    </div>
+
+    <div class="acciones">
+      <button class="btn primario" id="reproducir" type="button">▶ Reproducir copia</button>
+      <span class="estado" id="estado" role="status"></span>
+    </div>
+  </section>
+
+  <section class="tarjeta" id="panelPartes" hidden>
+    <h2 class="paso">3 · Divide en partes</h2>
+
+    <div class="fila">
+      <label for="modo">Dividir por</label>
+      <select id="modo">
+        <option value="partes">Número de partes</option>
+        <option value="segundos">Segundos por parte</option>
+      </select>
+      <input id="cantidad" type="number" min="1" max="60" step="1" value="4">
+      <button class="btn primario" id="btnDividir" type="button">Dividir canción</button>
+    </div>
+
+    <p class="estado" id="estadoPartes" role="status"></p>
+    <div class="lista" id="listaPartes"></div>
+
+    <div class="acciones" id="accionesPartes" hidden>
+      <button class="btn sec" id="btnTodas" type="button">▶ Reproducir seleccionadas</button>
+      <button class="btn sec" id="btnDescargarTodo" type="button">⬇ Descargar seleccionadas</button>
+    </div>
+  </section>
+
+  <p class="nota">
+    Esta página no exporta la copia con efectos: lo que exporta son las partes de la canción
+    en formato WAV. Todo ocurre dentro de tu navegador, sin subir nada a internet.
+  </p>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (sel) { return document.querySelector(sel); };
+
+  var entrada      = $("#archivo");
+  var zona         = $("#zona");
+  var btnElegir    = $("#btnElegir");
+  var infoArchivo  = $("#infoArchivo");
+  var panelAudio   = $("#panelAudio");
+  var panelPartes  = $("#panelPartes");
+  var audioOriginal = $("#original");
+  var controlTono  = $("#tono");
+  var controlVelocidad = $("#velocidad");
+  var controlVolumen = $("#volumen");
+  var btnReproducir = $("#reproducir");
+  var estado       = $("#estado");
+  var modo         = $("#modo");
+  var cantidad     = $("#cantidad");
+  var btnDividir   = $("#btnDividir");
+  var estadoPartes = $("#estadoPartes");
+  var listaPartes  = $("#listaPartes");
+  var accionesPartes = $("#accionesPartes");
+  var btnTodas     = $("#btnTodas");
+  var btnDescargarTodo = $("#btnDescargarTodo");
+
+  var contexto = null;
+  var fuente = null;
+  var filtroGraves = null;
+  var filtroAgudos = null;
+  var ganancia = null;
+
+  var audioBuffer = null;
+  var nombreBase = "audio";
+  var partes = [];
+  var cola = [];
+  var indiceCola = 0;
+
+  var reproductorParte = new Audio();
+  reproductorParte.preload = "auto";
+
+  /* ---------- utilidades ---------- */
+
+  function ctx() {
     if (!contexto) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      contexto = new AudioContext();
+      var Constructor = window.AudioContext || window.webkitAudioContext;
+      contexto = new Constructor();
+    }
+    return contexto;
+  }
 
-      fuente = contexto.createMediaElementSource(audioOriginal);
-      filtro = contexto.createBiquadFilter();
-      ganancia = contexto.createGain();
+  function formatoTiempo(segundos) {
+    if (!isFinite(segundos) || segundos < 0) return "0:00";
+    var total = Math.round(segundos);
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return m + ":" + String(s).padStart(2, "0");
+  }
 
-      filtro.type = "peaking";
-      filtro.Q.value = 0.8;
+  function peso(bytes) {
+    return (bytes / 1048576).toFixed(1) + " MB";
+  }
 
-      fuente.connect(filtro);
-      filtro.connect(ganancia);
-      ganancia.connect(contexto.destination);
+  function crearGrafo() {
+    if (fuente) return;
+    var c = ctx();
+    fuente = c.createMediaElementSource(audioOriginal);
+
+    filtroGraves = c.createBiquadFilter();
+    filtroGraves.type = "lowshelf";
+    filtroGraves.frequency.value = 320;
+
+    filtroAgudos = c.createBiquadFilter();
+    filtroAgudos.type = "highshelf";
+    filtroAgudos.frequency.value = 2600;
+
+    ganancia = c.createGain();
+
+    fuente.connect(filtroGraves);
+    filtroGraves.connect(filtroAgudos);
+    filtroAgudos.connect(ganancia);
+    ganancia.connect(c.destination);
+  }
+
+  function mostrarValores() {
+    $("#valorTono").textContent = Number(controlTono.value).toFixed(2);
+    $("#valorVelocidad").textContent = Number(controlVelocidad.value).toFixed(2);
+    $("#valorVolumen").textContent = controlVolumen.value + "%";
+  }
+
+  function aplicarAjustes() {
+    var tono = Number(controlTono.value);
+    var velocidad = Number(controlVelocidad.value);
+    var volumen = Number(controlVolumen.value) / 100;
+
+    // -1 (grave) ... 0 (neutro) ... 1 (agudo)
+    var desplazamiento = Math.log2(tono);
+
+    audioOriginal.preservesPitch = false;
+    audioOriginal.mozPreservesPitch = false;
+    audioOriginal.webkitPreservesPitch = false;
+    audioOriginal.playbackRate = velocidad;
+
+    if (ganancia) ganancia.gain.value = volumen;
+    if (filtroGraves) filtroGraves.gain.value = -10 * desplazamiento;
+    if (filtroAgudos) filtroAgudos.gain.value = 12 * desplazamiento;
+
+    mostrarValores();
+  }
+
+  /* ---------- carga del archivo ---------- */
+
+  function cargar(archivo) {
+    if (!archivo) return;
+
+    nombreBase = archivo.name.replace(/\.[^.]+$/, "") || "audio";
+
+    if (audioOriginal.dataset.url) {
+      URL.revokeObjectURL(audioOriginal.dataset.url);
+    }
+    var url = URL.createObjectURL(archivo);
+    audioOriginal.dataset.url = url;
+    audioOriginal.src = url;
+    audioOriginal.pause();
+    btnReproducir.textContent = "▶ Reproducir copia";
+
+    panelAudio.hidden = false;
+    panelPartes.hidden = false;
+    infoArchivo.hidden = false;
+    infoArchivo.textContent = "";
+    var fuerte = document.createElement("strong");
+    fuerte.textContent = archivo.name;
+    var datos = document.createElement("span");
+    datos.className = "meta";
+    datos.textContent = peso(archivo.size);
+    infoArchivo.appendChild(fuerte);
+    infoArchivo.appendChild(datos);
+
+    estado.textContent = "Analizando el audio…";
+    estadoPartes.textContent = "";
+    limpiarPartes();
+
+    var lector = new FileReader();
+
+    lector.onload = function () {
+      ctx().decodeAudioData(lector.result).then(function (buffer) {
+        audioBuffer = buffer;
+        datos.textContent = formatoTiempo(buffer.duration) + " · " +
+          buffer.numberOfChannels + " canal(es) · " +
+          (buffer.sampleRate / 1000).toFixed(1) + " kHz · " +
+          peso(archivo.size);
+        estado.textContent = "Audio listo. Pulsa «Reproducir copia».";
+      }).catch(function (error) {
+        audioBuffer = null;
+        estado.textContent = "No se pudo decodificar el audio. Prueba con MP3 o WAV.";
+        console.error(error);
+      });
+    };
+
+    lector.onerror = function () {
+      audioBuffer = null;
+      estado.textContent = "No se pudo leer el archivo.";
+    };
+
+    lector.readAsArrayBuffer(archivo);
+  }
+
+  /* ---------- eventos de carga ---------- */
+
+  btnElegir.addEventListener("click", function () { entrada.click(); });
+
+  entrada.addEventListener("change", function () {
+    if (entrada.files && entrada.files[0]) cargar(entrada.files[0]);
+  });
+
+  ["dragenter", "dragover"].forEach(function (tipo) {
+    zona.addEventListener(tipo, function (e) {
+      e.preventDefault();
+      zona.classList.add("activa");
+    });
+  });
+
+  ["dragleave", "drop"].forEach(function (tipo) {
+    zona.addEventListener(tipo, function (e) {
+      e.preventDefault();
+      zona.classList.remove("activa");
+    });
+  });
+
+  zona.addEventListener("drop", function (e) {
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      cargar(e.dataTransfer.files[0]);
+    }
+  });
+
+  /* ---------- reproducción de la copia ---------- */
+
+  btnReproducir.addEventListener("click", function () {
+    if (!audioOriginal.src) {
+      estado.textContent = "Primero elige un archivo de audio.";
+      return;
     }
 
-    await contexto.resume();
-    actualizarAudio();
-    await audioOriginal.play();
-    estado.textContent =
-      "Reproduciendo la copia. Puedes ajustar los controles mientras suena.";
-  } catch (error) {
-    estado.textContent =
-      "No se pudo reproducir el audio. Prueba con un archivo MP3 o WAV.";
-    console.error(error);
-  }
-});
+    crearGrafo();
 
-botonSubirCancion.addEventListener("click", () => {
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = "audio/*";
-  input.multiple = true;
-  input.onchange = (e) => {
-    const archivos = Array.from(e.target.files);
-    archivos.forEach((archivo) => {
-      const url = URL.createObjectURL(archivo);
-      const audio = document.createElement("audio");
-      audio.src = url;
-      audio.controls = true;
-      document.body.appendChild(audio);
+    var iniciar = contexto.state === "suspended" ? contexto.resume() : Promise.resolve();
+
+    iniciar.then(function () {
+      if (audioOriginal.paused) {
+        aplicarAjustes();
+        return audioOriginal.play().then(function () {
+          btnReproducir.textContent = "⏸ Pausar";
+          estado.textContent = "Reproduciendo la copia. Puedes mover los controles mientras suena.";
+        });
+      }
+      audioOriginal.pause();
+      btnReproducir.textContent = "▶ Reproducir copia";
+      estado.textContent = "En pausa.";
+      return null;
+    }).catch(function (error) {
+      estado.textContent = "No se pudo reproducir. Prueba con un archivo MP3 o WAV.";
+      console.error(error);
     });
-  };
-  input.click();
-});
+  });
 
-controlTono.addEventListener("input", actualizarAudio);
-controlVelocidad.addEventListener("input", actualizarAudio);
-controlVolumen.addEventListener("input", actualizarAudio);
+  audioOriginal.addEventListener("ended", function () {
+    btnReproducir.textContent = "▶ Reproducir copia";
+    estado.textContent = "Terminó la reproducción.";
+  });
 
-mostrarValores();
+  controlTono.addEventListener("input", aplicarAjustes);
+  controlVelocidad.addEventListener("input", aplicarAjustes);
+  controlVolumen.addEventListener("input", aplicarAjustes);
+
+  /* ---------- dividir en partes ---------- */
+
+  modo.addEventListener("change", function () {
+    if (modo.value === "partes") {
+      cantidad.min = "1";
+      cantidad.max = "60";
+      cantidad.value = "4";
+    } else {
+      cantidad.min = "1";
+      cantidad.max = "600";
+      cantidad.value = "30";
+    }
+  });
+
+  function recortar(buffer, inicio, fin) {
+    var sr = buffer.sampleRate;
+    var desde = Math.max(0, Math.floor(inicio * sr));
+    var hasta = Math.min(buffer.length, Math.floor(fin * sr));
+    var largo = Math.max(1, hasta - desde);
+
+    var nuevo = contexto.createBuffer(buffer.numberOfChannels, largo, sr);
+    for (var c = 0; c < buffer.numberOfChannels; c++) {
+      nuevo.copyToChannel(buffer.getChannelData(c).subarray(desde, hasta), c);
+    }
+    return nuevo;
+  }
+
+  function aWav(buffer) {
+    var canales = buffer.numberOfChannels;
+    var sr = buffer.sampleRate;
+    var frames = buffer.length;
+    var dataSize = frames * canales * 2;
+
+    var ab = new ArrayBuffer(44 + dataSize);
+    var vista = new DataView(ab);
+    var o = 0;
+
+    function texto(s) {
+      for (var i = 0; i < s.length; i++) vista.setUint8(o++, s.charCodeAt(i));
+    }
+
+    texto("RIFF");
+    vista.setUint32(o, 36 + dataSize, true); o += 4;
+    texto("WAVE");
+    texto("fmt ");
+    vista.setUint32(o, 16, true); o += 4;
+    vista.setUint16(o, 1, true); o += 2;
+    vista.setUint16(o, canales, true); o += 2;
+    vista.setUint32(o, sr, true); o += 4;
+    vista.setUint32(o, sr * canales * 2, true); o += 4;
+    vista.setUint16(o, canales * 2, true); o += 2;
+    vista.setUint16(o, 16, true); o += 2;
+    texto("data");
+    vista.setUint32(o, dataSize, true); o += 4;
+
+    var canalesDatos = [];
+    for (var c = 0; c < canales; c++) canalesDatos.push(buffer.getChannelData(c));
+
+    for (var i = 0; i < frames; i++) {
+      for (var k = 0; k < canales; k++) {
+        var muestra = Math.max(-1, Math.min(1, canalesDatos[k][i]));
+        vista.setInt16(o, muestra < 0 ? muestra * 0x8000 : muestra * 0x7fff, true);
+        o += 2;
+      }
+    }
+
+    return new Blob([ab], { type: "audio/wav" });
+  }
+
+  function limpiarPartes() {
+    partes.forEach(function (p) {
+      if (p.url) URL.revokeObjectURL(p.url);
+    });
+    partes = [];
+    listaPartes.textContent = "";
+    accionesPartes.hidden = true;
+  }
+
+  btnDividir.addEventListener("click", function () {
+    if (!audioBuffer) {
+      estadoPartes.textContent = "Primero sube una canción y espera a que termine de analizarse.";
+      return;
+    }
+
+    var duracion = audioBuffer.duration;
+    var cortes = [];
+    var i, largo;
+
+    if (modo.value === "partes") {
+      var n = Math.floor(Number(cantidad.value));
+      if (!isFinite(n) || n < 1) n = 1;
+      if (n > 60) n = 60;
+      cantidad.value = String(n);
+      largo = duracion / n;
+      for (i = 0; i < n; i++) {
+        cortes.push([i * largo, Math.min(duracion, (i + 1) * largo)]);
+      }
+    } else {
+      var seg = Number(cantidad.value);
+      if (!isFinite(seg) || seg < 1) seg = 30;
+      if (seg > 600) seg = 600;
+      cantidad.value = String(seg);
+      for (var t = 0; t < duracion - 0.01; t += seg) {
+        cortes.push([t, Math.min(duracion, t + seg)]);
+      }
+    }
+
+    if (!cortes.length) {
+      estadoPartes.textContent = "La canción es demasiado corta para dividirla.";
+      return;
+    }
+
+    limpiarPartes();
+    btnDividir.disabled = true;
+    estadoPartes.textContent = "Dividiendo la canción…";
+
+    window.setTimeout(function () {
+      try {
+        cortes.forEach(function (corte, numero) {
+          var trozo = recortar(audioBuffer, corte[0], corte[1]);
+          var blob = aWav(trozo);
+          var nombreArchivo = nombreBase + " - parte " + (numero + 1) + ".wav";
+          partes.push({
+            inicio: corte[0],
+            duracion: trozo.duration,
+            blob: blob,
+            url: URL.createObjectURL(blob),
+            archivo: nombreArchivo,
+            seleccionada: true
+          });
+        });
+
+        renderizarPartes();
+        accionesPartes.hidden = false;
+        estadoPartes.textContent = "Listo: " + partes.length +
+          (partes.length === 1 ? " parte generada." : " partes generadas.") +
+          " Puedes escucharlas o descargarlas.";
+      } catch (error) {
+        estadoPartes.textContent = "No se pudo dividir el audio (quizá sea demasiado largo).";
+        console.error(error);
+      } finally {
+        btnDividir.disabled = false;
+      }
+    }, 50);
+  });
+
+  function renderizarPartes() {
+    listaPartes.textContent = "";
+
+    partes.forEach(function (p, indice) {
+      var fila = document.createElement("div");
+      fila.className = "parte";
+
+      var etiqueta = document.createElement("label");
+      etiqueta.className = "parte-check";
+      var check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = p.seleccionada;
+      check.addEventListener("change", function () {
+        p.seleccionada = check.checked;
+      });
+      etiqueta.appendChild(check);
+
+      var info = document.createElement("div");
+      info.className = "parte-info";
+      var titulo = document.createElement("strong");
+      titulo.textContent = "Parte " + (indice + 1);
+      var meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = formatoTiempo(p.inicio) + " → " +
+        formatoTiempo(p.inicio + p.duracion) + " · dura " +
+        formatoTiempo(p.duracion);
+      info.appendChild(titulo);
+      info.appendChild(meta);
+
+      var oir = document.createElement("button");
+      oir.type = "button";
+      oir.className = "btn mini";
+      oir.textContent = "▶";
+      oir.title = "Escuchar esta parte";
+      oir.addEventListener("click", function () { alternarParte(p, oir); });
+
+      var bajar = document.createElement("a");
+      bajar.className = "btn mini";
+      bajar.href = p.url;
+      bajar.download = p.archivo;
+      bajar.textContent = "⬇";
+      bajar.title = "Descargar esta parte";
+
+      fila.appendChild(etiqueta);
+      fila.appendChild(info);
+      fila.appendChild(oir);
+      fila.appendChild(bajar);
+      listaPartes.appendChild(fila);
+    });
+  }
+
+  function alternarParte(parte, boton) {
+    if (reproductorParte.src === parte.url && !reproductorParte.paused) {
+      reproductorParte.pause();
+      boton.textContent = "▶";
+      return;
+    }
+
+    cola = [];
+    listaPartes.querySelectorAll("button.btn.mini").forEach(function (b) {
+      b.textContent = "▶";
+    });
+
+    reproductorParte.src = parte.url;
+    reproductorParte.currentTime = 0;
+    reproductorParte.play().then(function () {
+      boton.textContent = "⏸";
+    }).catch(function (error) {
+      estadoPartes.textContent = "No se pudo reproducir esta parte.";
+      console.error(error);
+    });
+  }
+
+  reproductorParte.addEventListener("ended", function () {
+    listaPartes.querySelectorAll("button.btn.mini").forEach(function (b) {
+      b.textContent = "▶";
+    });
+
+    if (indiceCola + 1 < cola.length) {
+      indiceCola++;
+      var siguiente = partes[cola[indiceCola]];
+      reproductorParte.src = siguiente.url;
+      reproductorParte.play().catch(function () {});
+    } else {
+      cola = [];
+    }
+  });
+
+  btnTodas.addEventListener("click", function () {
+    var indices = [];
+    partes.forEach(function (p, i) { if (p.seleccionada) indices.push(i); });
+
+    if (!indices.length) {
+      estadoPartes.textContent = "Marca al menos una parte.";
+      return;
+    }
+
+    cola = indices;
+    indiceCola = 0;
+    reproductorParte.src = partes[cola[0]].url;
+    reproductorParte.currentTime = 0;
+    reproductorParte.play().catch(function (error) {
+      estadoPartes.textContent = "El navegador bloqueó la reproducción. Pulsa otra vez.";
+      console.error(error);
+    });
+  });
+
+  btnDescargarTodo.addEventListener("click", function () {
+    var seleccionadas = partes.filter(function (p) { return p.seleccionada; });
+
+    if (!seleccionadas.length) {
+      estadoPartes.textContent = "Marca al menos una parte para descargar.";
+      return;
+    }
+
+    estadoPartes.textContent = "Enviando " + seleccionadas.length +
+      " descarga(s). Si el navegador solo abre una, pulsa ⬇ en cada parte.";
+
+    seleccionadas.forEach(function (p, i) {
+      window.setTimeout(function () {
+        var enlace = document.createElement("a");
+        enlace.href = p.url;
+        enlace.download = p.archivo;
+        document.body.appendChild(enlace);
+        enlace.click();
+        enlace.remove();
+      }, i * 400);
+    });
+  });
+
+  /* ---------- estado inicial ---------- */
+
+  mostrarValores();
+  estado.textContent = "Carga un archivo para comenzar.";
+})();
+</script>
+</body>
+</html>
